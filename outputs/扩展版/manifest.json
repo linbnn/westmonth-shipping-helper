@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "西之月发货助手",
+  "version": "1.6.9",
+  "description": "进入西之月 ERP 订单管理页自动显示发货标签，悬停显示快捷栏，点击展开查看详情。手动启动后预检订单、申请运单、下载面单并确认采购。",
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://erp.westmonth.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://erp.westmonth.com/*"
+      ],
+      "js": [
+        "assistant.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "打开西之月发货助手"
+  },
+  "background": {
+    "service_worker": "action.js"
+  }
+}
