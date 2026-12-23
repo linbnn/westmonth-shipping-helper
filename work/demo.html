@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>西之月发货助手 · 离线演练</title>
+<style>
+  :root{color-scheme:light;--ink:#172e43;--muted:#597086;--line:#dce5eb;--blue:#1761b5;--green:#087363}
+  *{box-sizing:border-box}
+  body{background:#f1f5f8;color:var(--ink);font:14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;margin:0;padding:24px 372px 32px 24px}
+  #guide,#app{max-width:1450px;margin:auto}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid #d4dee6;border-radius:6px;background:white;white-space:nowrap;padding:6px 11px;line-height:1.4}
+  button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+  button:focus-visible,.status-item:focus-visible,input:focus-visible{outline:3px solid #77b7ee;outline-offset:2px}
+  button:disabled{cursor:default;opacity:.5}
+  #guide{margin-bottom:18px}
+  .headline,.modes,.intro,.state-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .headline svg{color:#fff;background:#0a7366;padding:7px;border-radius:10px}
+  h1{font-size:clamp(21px,2vw,29px);font-weight:700;letter-spacing:.015em;line-height:1.25;margin:0}
+  .offline{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:600;font-size:12px;border-radius:99px;background:#d8efe8;padding:4px 10px}
+  .offline:before{content:'';width:7px;height:7px;background:#07876d;border-radius:50%}
+  .safety{margin:7px 0 14px;color:var(--muted);font-size:13px}
+  .intro{justify-content:space-between;background:#e2efea;color:#114c46;padding:14px 17px;border-radius:10px;gap:16px;margin-bottom:15px}
+  .intro p{margin:0;font-size:13px}.intro strong{font-size:15px;display:block;margin-bottom:3px}
+  .state{min-width:158px;flex:0 1 190px;font-size:12px}
+  .state-top{justify-content:space-between;gap:5px;margin-bottom:5px}.state output{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+  .state-track{width:100%;height:6px;background:#bad9d1;border-radius:5px;overflow:hidden}
+  #meter{height:100%;width:0;background:var(--green);transition:width .25s ease}
+  .modes{gap:6px;font-size:13px}.modes small{font-size:13px;margin-right:4px;color:var(--muted)}
+  .modes button[aria-pressed="true"]{background:#203e55;border-color:#203e55;color:white}
+  #again{margin-left:auto;color:var(--blue);font-weight:600}
+  #app{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 9px #19395405;overflow:hidden;font-size:13px}
+  #app nav{display:flex;align-items:center;gap:10px;padding:12px 17px;border-bottom:1px solid var(--line);font-size:16px;font-weight:650}
+  #app nav:before{content:'';display:inline-block;width:4px;height:17px;background:var(--green);border-radius:3px}
+  #app section,.toolbar,.el-pagination{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 16px}
+  #app .status-list{padding-top:11px;padding-bottom:0;color:var(--muted)}
+  .status-item{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font-size:13px;border-radius:5px;cursor:pointer}
+  .status-list .status-item:last-of-type{cursor:default}
+  .status-item:hover{background:#eff4fa}
+  .status-item.active{color:#fff;background:var(--blue);font-weight:600}
+  .count:not(:empty){font-size:12px;line-height:18px;min-width:18px;padding:0 4px;text-align:center;border-radius:5px;font-weight:600;color:#274764;background:#ecf2f6;font-variant-numeric:tabular-nums}
+  .active .count:not(:empty){color:#fff;background:#ffffff30}
+  #app .filters{padding-top:5px;padding-bottom:12px;font-size:12px;color:var(--muted)}
+  .filters .active{color:var(--blue);font-weight:600}
+  .filters input,.el-pagination input{border:1px solid var(--line);border-radius:5px;background:white;padding:5px 8px;width:149px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .el-select input{width:95px}.filters input:last-of-type{width:165px}
+  .toolbar{border-top:1px solid var(--line);padding-top:12px}
+  .toolbar button:nth-child(-n+3),.filters button:first-of-type,.el-overlay button:last-child{background:var(--blue);border-color:var(--blue);color:#fff}
+  .toolbar button:nth-child(-n+3):hover,.filters button:first-of-type:hover,.el-overlay button:last-child:hover{background:#124e94;color:white}
+  .toolbar button:nth-child(n+4){color:var(--muted)}
+  .selection{margin:0 16px 7px;color:var(--muted);font-size:12px}
+  .el-table{position:relative;overflow:auto;min-height:112px}
+  table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:12px}
+  th,td{border-block:1px solid #e4ebf0;padding:9px 11px}
+  th{background:#f5f8fa;color:#475e70;font-weight:600}
+  th:first-child,td:first-child{padding-left:17px;width:34px;text-align:center}
+  td:nth-child(2),td:nth-child(4){font:12px/1.5 Consolas,monospace;color:#2a5078}
+  td:nth-child(6){color:#966013}
+  tbody tr:hover{background:#f3f8fd}tbody tr:has(input:checked){background:#eaf4ff}
+  .el-checkbox{display:flex;align-items:center;justify-content:center}
+  input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;margin:0}
+  td.el-table__empty-text{height:140px;color:var(--muted);text-align:center}
+  .el-pagination{justify-content:flex-end;padding-block:11px;font-size:12px;color:var(--muted)}
+  .el-pagination__total{margin-right:auto}.el-pagination input{width:42px}
+  .el-pager{padding:0;list-style:none;margin:0}
+  .el-pager li,.el-pagination button{width:27px;text-align:center;line-height:25px;padding:0;border-radius:4px}
+  .el-pager li{color:var(--blue);background:#e8f1fd;font-weight:700}
+  .el-loading-mask,.el-overlay{display:grid;place-items:center;inset:0}
+  .el-loading-mask{position:absolute;background:#f8fbffdd;color:var(--blue);font-weight:600}
+  .el-overlay{position:fixed;padding:20px 372px 20px 20px;z-index:1000;background:#13293860}
+  .el-message-box,.el-dialog{width:min(430px,100%);max-height:84vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 15px 40px #0b203544;padding:22px}
+  .el-dialog__title,.el-message-box__title{font-weight:650;font-size:18px}
+  .el-dialog__body,.el-message-box__message{padding:15px 0 24px;color:#385168;line-height:1.9}
+  .el-dialog__footer,.el-message-box__btns{display:flex;justify-content:flex-end;gap:10px}
+  .el-message{position:fixed;top:14px;left:36%;transform:translateX(-50%);z-index:2000;color:#075e4e;background:#e1f7ed;box-shadow:0 3px 18px #1c435425;border:1px solid #aad7c5;padding:10px 18px;border-radius:8px}
+  .el-message--error{background:#fff4ee;color:#a83220;border-color:#f1c4b6}
+  @media(max-width:1320px){.toolbar button:nth-child(n+4){display:none}th,td{padding:8px 6px}}
+  @media(max-width:1120px){body{padding-left:15px;padding-top:15px}.state{flex:1 1 145px}.filters>span:nth-child(-n+3){display:none}.status-item{font-size:12px;padding:4px 6px}#app section{gap:5px}}
+  @media(max-width:810px){body{padding:14px 13px 620px}.el-overlay{padding:12px;place-items:start center}.el-message{left:50%}#again{margin-left:0}}
+  @media(prefers-reduced-motion:reduce){#meter{transition:none}}
+</style>
+</head>
+<body>
+<script>
+(() => {
+  'use strict';
+  /* FIXTURE */
+  /* APP */
+  const modes = {
+    normal: ['正常流程', {}, '观察订单在各个状态之间转移。'],
+    slow: ['慢加载', {delay: 1600}, '每次切换都需等待，观察助手如何等到列表加载完成。'],
+    fail: ['面单报错', {fail: 'download'}, '模拟面单下载失败，观察助手是否停止后续操作。'],
+    empty: ['空列表', {unapplied: 0, applying: 0, ready: 0}, '所有列表都为空，观察助手如何处理没有订单的情况。']
+  };
+  const key = location.hash.slice(1);
+  const mode = Object.hasOwn(modes,key) ? key : 'normal';
+  const state = setup(window,{unapplied:2,applying:3,ready:2,delay:320,...modes[mode][1]});
+  const app = document.getElementById('app');
+  app.querySelector('nav').textContent = '模拟订单管理';
+  const guide = document.createElement('header');
+  guide.id = 'guide';
+  guide.innerHTML = `
+    <div class="headline">
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2 2.7 7v10L12 22l9.3-5V7L12 2ZM2.7 7 12 12l9.3-5M12 12v10M7.4 4.5l9.3 5v4"/>
+      </svg>
+      <h1>发货流程演练</h1><span class="offline">本机离线</span>
+    </div>
+    <p class="safety">本页只使用虚构订单，不连接 ERP。所有操作均为模拟，不会下载面单、采购或发货。</p>
+    <div class="intro">
+      <div><strong>鼠标移到右下角的“模拟”图标，点快捷栏的“一键模拟”。点“展开”查看详情。</strong><p id="hint"></p></div>
+      <div class="state">
+        <div class="state-top"><span>模拟采购进度</span><output id="done" aria-live="polite"></output></div>
+        <div class="state-track" aria-hidden="true"><div id="meter"></div></div>
+      </div>
+    </div>
+    <div class="modes" role="group" aria-label="切换场景会重新开始演练">
+      <small>演练场景</small>
+      <button type="button" id="again">重新演练</button>
+    </div>`;
+  app.before(guide);
+  const restart = guide.querySelector('#again');
+  restart.onclick = () => location.reload();
+  for (const [name, [label]] of Object.entries(modes)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed',String(name === mode));
+    button.title = '切换场景会重置演练数据';
+    button.onclick = () => { if (name !== mode) location.hash = name; };
+    restart.before(button);
+  }
+  window.addEventListener('hashchange',() => location.reload());
+  guide.querySelector('#hint').textContent = modes[mode][2];
+  const total = Object.values(state.lists).flat().length;
+  function update() {
+    const done = state.lists['已采购'].length;
+    guide.querySelector('#done').textContent = done + ' / ' + total + ' 单';
+    guide.querySelector('#meter').style.width = (total ? done / total * 100 : 0) + '%';
+    if (total && done === total) guide.querySelector('#hint').textContent = '模拟采购已完成。可重新演练或切换场景。';
+  }
+  new MutationObserver(update).observe(app.querySelector('tbody'),{childList:true});
+  update();
+  installAssistant(true);
+})();
+</script>
+</body>
+</html>

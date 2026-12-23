@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西之月发货助手 · 开始使用</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;font:15px/1.7 "Microsoft YaHei UI","PingFang SC",Arial,sans-serif;color:#173947;background:#f3f6f7}main{max-width:960px;padding:32px 28px 46px;margin:auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;font-size:16px;font-weight:600}
+.brand{background:#116c5e;color:white;border-radius:9px;width:38px;height:38px;display:grid;place-items:center}
+header span{margin-left:auto;font-size:12px;color:#4f6871;letter-spacing:.04em}
+section{background:white;border:1px solid #dfe6e8;padding:26px 32px;border-radius:16px;margin-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,33px);letter-spacing:-.03em;line-height:1.36}h2{font-size:19px;letter-spacing:-.01em}
+p{color:#486570;margin:7px 0}a{color:#006858;text-underline-offset:4px}
+section.hero{background:#123b46;color:white;border:none;padding:30px 32px;position:relative;overflow:hidden}
+.hero small{color:#9be5d1;font-size:13px;letter-spacing:.05em}.hero h1{margin:6px 0}.hero p{color:#e0eff0}
+.demo{font-size:14px;display:inline-block;margin-top:10px;color:#bcf9e1}label{font-weight:600}.field{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}.field input,.field textarea{font:15px/1.6 Consolas,"Microsoft YaHei UI",monospace;background:#f2f7f8;border:1px solid #b8cfd2;border-radius:7px;padding:9px 12px;min-width:170px;flex:1;color:#103947;resize:vertical;overflow-wrap:anywhere}.field button{background:#106b5a;border:0;border-radius:7px;color:white;font-weight:bold;font-size:14px;cursor:pointer;padding:12px 16px}.field button:hover{background:#175649}.field button:focus-visible{outline:3px solid #7edde4}.hint{color:#08705e;font-size:13px;margin:0}.hint:empty{display:none}
+ol{list-style:none;counter-reset:num;padding:0;margin:12px 0}
+li{counter-increment:num;padding:13px 0 13px 46px;position:relative;border-top:1px solid #ebf0f1}li:first-child{border:0}li:before{content:counter(num);position:absolute;left:0;top:12px;color:#066658;background:#e0f3ee;width:31px;height:31px;border-radius:50%;text-align:center;line-height:31px;font-weight:600}li p{margin:3px 0 0}
+aside{background:#fff4e4;color:#795320;padding:14px 17px;border-radius:8px;margin-top:4px;font-size:14px}
+summary{cursor:pointer;font-weight:600;padding:13px 0}details{border-top:1px solid #e5eded}details:first-of-type{margin-top:12px}details p{font-size:14px;margin:0 0 12px}footer{font-size:12px;color:#536e78;padding:3px 6px}
+@media(max-width:600px){main{padding:18px 12px}section,section.hero{padding:20px}li{padding-left:37px}header span{display:none}}
+</style>
+<main>
+<header><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg></div>西之月发货助手<span>本地脚本　·　Edge 扩展版　·　1.6</span></header>
+<section class="hero">
+<small>首次设置　/　Edge 扩展版 1.6.9</small>
+<h1>进入订单管理，右下角就有发货助手</h1>
+<p>鼠标移到右下角的“发货”图标上，只显示一行快捷栏。点“一键发货”开始处理订单，移开鼠标后快捷栏自动缩回图标。需要查看详情时再点“展开”。</p>
+<a class="demo" href="离线演练.html" target="_blank" rel="noopener">先用 7 个模拟订单演练　↗</a>
+</section>
+<section><h2>首次安装</h2>
+<ol>
+<li><label for="manager">在登录 ERP 的 Edge 中打开扩展管理</label>
+<div class="field"><input id="manager" readonly value="edge://extensions/"><button data-copy="manager">复制地址</button></div><p class="hint" id="manager-hint" role="status"></p>
+<p>把上面的地址粘贴到 Edge 地址栏，按回车。也可以点右上角的拼图图标，选择“管理扩展”。</p></li>
+<li><b>打开“开发人员模式”，点“加载解压缩的扩展”</b>
+<p>如果公司限制本地扩展，请联系管理员。 <a href="https://learn.microsoft.com/zh-cn/microsoft-edge/extensions/getting-started/extension-sideloading" target="_blank" rel="noreferrer">查看微软安装说明</a></p></li>
+<li><label for="folder">将下面的路径粘贴到选择文件夹窗口</label>
+<div class="field"><textarea id="folder" rows="3" spellcheck="false" readonly>__FOLDER__</textarea><button data-copy="folder">复制文件夹路径</button></div><p class="hint" id="folder-hint" role="status"></p>
+<p>点“选择文件夹”，选整个“扩展版”文件夹。安装后请保留此文件夹。若已加载过这个扩展，点扩展卡片上的“重新加载”即可。</p></li>
+<li><b>允许助手访问 erp.westmonth.com，再打开 ERP 订单管理页</b>
+<p>扩展只申请这个站点的访问权限，方便从其他菜单切回订单页时自动显示。鼠标悬停在“发货”图标上可以看进度，点“展开”可以看运行记录。</p></li>
+</ol>
+</section>
+<section><h2>更新已安装的助手</h2>
+<p>先等助手停止。若有未完成的采购窗口，先核实并处理完再刷新。要保留运行记录，请先点“保存记录”。</p>
+<p>在 Edge 地址栏输入 <b>edge://extensions/</b> 并回车，打开“开发人员模式”。找到“西之月发货助手”，点<b>扩展卡片上的“重新加载”圆箭头</b>。核对卡片上的版本已变为 <b>1.6.9</b>。若提示站点权限，允许在 erp.westmonth.com 上运行。</p>
+<p>重新加载后，助手会尝试在已打开的订单页显示。也可以新开一个订单页查看。若卡片仍显示旧版本，请在扩展详情中核对加载的文件夹是否为上方路径。</p>
+</section>
+<section><h2>每次发货</h2>
+<ol>
+<li><b>打开 <a href="https://erp.westmonth.com/erp/home/order" target="_blank" rel="noopener noreferrer">ERP 订单管理</a>，核对店铺、日期和其他筛选</b><p>先结束旧 RPA 和手动发货，刷新列表，取消勾选，保持“系统单号”列可见。请勿和其他人同时处理同一批订单。</p></li>
+<li><b>鼠标移到“发货”小标签上，点“一键发货”</b><p>助手逐页核对“未申请运单号”“运单号申请中”“待提交采购”，锁定当前筛选的清单。核对通过后自动申请运单、请求面单、提交并确认采购。若已手动预检，“一键发货”只处理预检时锁定的订单。</p></li>
+<li><b>只想看订单时，点“展开”，再点“预检订单”</b><p>这一步只读，不勾选、不提交。之后若要正式执行，点“启动并自动确认”。</p></li>
+</ol>
+<aside><b>启动会提交真实采购，可能产生费用。</b>脚本不点击付款或独立的发货、打印按钮。面单请求和采购确认后，请在 ERP 核对下载中心、已采购及失败列表，确认最终履约结果。</aside>
+</section>
+<section><h2>运行和故障处理</h2>
+<details open><summary>收起后怎么看进度？</summary>
+<p>鼠标移开后，快捷栏自动缩回图标，发货会继续。悬停时可以查看进度。点“停止”可阻止后续操作，已发出的请求仍可能生效。</p>
+<p>看到“暂停”或“待核查”时，在快捷栏点“展开”查看原因和运行记录。出现中断记录时，请先核查 ERP，助手不会直接重试。</p></details>
+<details open><summary>启动后可以去别的网页吗？</summary>
+<p>可以。在订单页点击启动后，直接切换标签页或用 Ctrl + T 打开新标签。助手会继续在原订单页按预检清单操作，包括确认采购。要停止时，切回原标签，点助手的“立即停止”。</p>
+<p>保留原订单页，保持电脑唤醒、浏览器联网。别在原标签页打开其他网址、刷新、关闭或操作订单表格。浏览器限制后台刷新时可能会变慢。若 Edge 将该页休眠或冻结，请切回原页先查看助手进度和 ERP 结果，勿重复点击启动。</p></details>
+<details open><summary>助手挡住订单怎么办？</summary>
+<p>点“展开”后，详情面板会保持打开，方便查看记录。点“收起”会缩回角落的小图标。按住深色标题栏可拖动面板，拖动快捷栏可以换角，双击标题栏回到右下角。运行中请避开表头选择框和 ERP 的操作按钮。</p></details>
+<details open><summary>发货过程中来了新订单怎么办？</summary>
+<p>助手按预检时记录的系统单号核对进度。申请运单后，如果原来 13 单都已移出，即使“未申请运单号”里又来了 1 单，助手也会继续处理原来的 13 单，新单留待下次预检。</p>
+<p>新单和原单同页时，助手逐行勾选原单，再逐行复核。只含新单的页面会跳过。翻页时总数变化会从第一页重新读取，最多重查两次。如果勾选框无法准确对应单号、勾选中清单发生变化或已确认的订单又回到待采购，助手会暂停，不会改用全选。重新预检会按当时的筛选建立一批新清单。</p></details>
+<details open><summary>点了“提交订单”后网页转圈怎么办？</summary>
+<p>无按钮的加载窗口可能先显示“失败”统计栏，稍后才出现数字。助手会等待进度窗口消失，重新核对本次订单数和“确认订单”按钮。转圈时不要再点提交。遇到明确的失败数量、库存不足、付款提示或订单数不符，助手会停下。最终确认后还要核实采购结果。</p>
+<p>若 ERP 已显示第二步“确认订单”，保留原页面。请在另一个标签页核实 ERP 订单日志和已采购列表，避免重复采购。不要再点“提交订单”。</p>
+<p>“提交订单”和“确认订单”通过网页按钮文字和所在窗口定位。系统单号从网页显示的文字读取。画布表格的表头全选框、混页时各行的勾选框通过图像识别定位。</p></details>
+<details open><summary>已到“确认订单”，如何只继续最后一步？</summary>
+<p>保留 ERP 的确认页，不要刷新。上一次中断记录是“提交订单”时，先检查本页数量和金额。若本页全部需要采购且尚未确认，点一次“核对并确认本页全部…单”。助手等待加载，自动核对并确认本页，不会再点提交订单。只处理这页，不追加其他订单。</p>
+<p>若只想查看，点“仅核对本页单号和金额”。旧版中断记录只保存步骤、时间和数量，无法还原当时的单号。如果系统单号和平台单号不能直接对应，需人工核实本页单号和总额后再决定是否确认。</p>
+<p>该按钮确认整页。若只想采购 2 单但页面上有 3 单，请点“返回助手，不确认”。混页只选了部分订单后若在提交环节中断，请核对原确认页及 ERP 记录，不能用整页续接。已经尝试过“确认订单”的订单不会自动再次确认。</p></details>
+<details open><summary>页面有时很慢，怎么判断是否卡住？</summary>
+<p>默认基础等待 5 分钟。批量提交和确认按单数延长，检测到加载进度增加会重新计时。商品缩略图加载失败不影响采购，实际的库存不足、订单失败及付款提示仍会暂停。切换标签页不会中断任务，手动滚动、输入或点击 ERP 表格会停止自动操作。</p></details>
+<details open><summary>确认后没有成功回执怎么办？</summary>
+<p>例如预检锁定了 14 单，助手先对其中 4 单点击了确认。等 ERP 加载完，这 4 单移出“待提交采购”、失败数没有增加，助手就继续处理其余 10 单。原单全部确认并移出后就停止发货操作。期间新来的订单留到下次预检。</p>
+<p>每批都有明确的采购成功回执时无需另查。“操作成功”不能单独证明采购成功。如果某批缺少回执，助手最后会从该批开始按完整系统单号只读核对一轮，依次查看“已采购”“发货中”“已发货”“待发货”等可用分类。在物流分类里，还要看到同一行的采购状态为“已采购”。查齐就结束，整轮查询最多 45 秒。这个时限不影响提交和确认时等待 ERP 加载。</p>
+<p>查不齐就停止并保留待核查提示，请查看 ERP 订单日志，避免重复采购。只有核实的单号才计入完成数。遇到明确报错、原单回流、筛选变化或读不到系统单号时会暂停。</p>
+<p>退出或刷新后，助手只保留中断步骤、数量和时间等信息，无法找回上次的单号清单。先核查 ERP，再决定是否重新预检。重开一轮时，当前筛选里新增的订单也会纳入新清单。</p></details>
+<details><summary>需要停止，或出现“结果未核实”</summary>
+<p>点“立即停止”会阻止后续操作，已经发出的请求仍可能生效。保存运行记录，先查 ERP 订单日志、已采购、运单及失败状态。若停在“发起采购”第二步，请分清“订单数”和“商品采购总数”，核实当前订单有没有确认成功。不要重复提交。</p>
+<p>在 ERP 核实结果后，点一次“我已核查 ERP，仅重新预检”。如果“发起采购”还开着，助手会等你处理并关闭窗口。若订单列表仍有勾选，手动取消原来的勾选，保持表头方框为空。无需反复点预检。页面就绪后会自动重查三个分类，不会代你点击取消、提交或确认。</p>
+<p>预检成功后自动解除中断提示，失败或停止则保留保护。重新启动前注意筛选是否包含新单。如果同一步再次停下，在关闭助手前点“保存记录”，最新一次执行中断前后的记录会保留在本次日志中。</p></details>
+<details><summary>预检无法识别或弹窗与预期不同</summary>
+<p>把窗口最大化，确认在正确的订单页、筛选已展开、左侧有系统单号，关闭无关弹窗并取消旧的勾选。虚拟表格不能完整读取时可减少每页条数。未能识别全选框、回执或弹窗时，脚本会停止。请保留“保存记录”生成的文件用于定位。不要把客户地址或登录凭证发给他人。</p></details>
+<details><summary>订单页没有显示助手怎么办？</summary>
+<p>点 × 关闭后，助手会等下次进入订单管理页再出现。想在原页重开，点 Edge 右上角的拼图图标，再点“西之月发货助手”。</p>
+<p>如果助手显示“需重载扩展”，说明网页里用的是新文件，Edge 仍按旧配置运行。请按上方更新步骤重载扩展。单独刷新网页无法更新扩展配置。</p>
+<p>如果每次都要手动打开，请在当前 Edge 的扩展详情中检查“站点访问权限”，允许在 erp.westmonth.com 上自动运行。若选了“单击时”，改为允许该站点，然后重新打开订单管理页即可。</p></details>
+<details><summary>保存了哪些数据？</summary>
+<p>预检单号只在当前页内存中使用。为降低重复提交风险，操作前会在此站点本地存储中写入步骤、数量和时间，核实完成后清除。助手位置仅保存在当前标签页的会话存储中。不同浏览器、账号环境和设备之间不能互相锁定。脚本不要求提供密码，不将数据发送到其他服务。工具栏版代码在“扩展版/assistant.js”。</p></details>
+</section>
+<footer>独立制作的本地助手 · 未更改原有 RPA 项目 · 正式采购弹窗尚未通过真实下单验证</footer>
+</main>
+<script>
+for(const button of document.querySelectorAll('[data-copy]')){
+ button.addEventListener('click',async()=>{
+   const id=button.dataset.copy, field=document.getElementById(id), tip=document.getElementById(id+'-hint');
+   field.focus();field.select();
+   try {await navigator.clipboard.writeText(field.value);tip.textContent=id==='manager'?'已复制，请粘贴到 Edge 地址栏。':'已复制，请粘贴到选择文件夹窗口。';}
+   catch {tip.textContent='内容已选中，请按 Ctrl + C 复制。';}
+ });
+}
+</script>
+</html>
