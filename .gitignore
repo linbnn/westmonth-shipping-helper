@@ -1,0 +1,26 @@
+# Only source files, test fixtures and installable builds are versioned.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/work/
+!/outputs/
+/work/*
+!/work/*.js
+!/work/*.cjs
+!/work/*.html
+!/work/package.json
+!/work/package-lock.json
+!/work/pack-noon.py
+/work/update-guide.cjs
+!/work/test-images/
+/work/test-images/*
+!/work/test-images/checkbox-large.png
+!/work/test-images/checkbox-small.png
+/outputs/*
+!/outputs/扩展版.zip
+!/outputs/扩展版/
+/outputs/扩展版/*
+!/outputs/扩展版/action.js
+!/outputs/扩展版/assistant.js
+!/outputs/扩展版/manifest.json
