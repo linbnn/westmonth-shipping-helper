@@ -50,7 +50,7 @@ function installAssistant(demo,onDismiss) {
   'use strict';
   const url = () => location.origin === 'https://erp.westmonth.com' &&
     /^\/erp\/home\/order\/?$/.test(location.pathname);
-  const ROOT = 'wm-ship-helper-2026', KEY = ROOT + '-pending', VERSION='1.6.9';
+  const ROOT = 'wm-ship-helper-2026', KEY = ROOT + '-pending', VERSION='1.6.11';
   if (!demo && (!url() || self !== top)) {
     alert('请先在 Edge 打开西之月 ERP 的订单管理页，再从扩展中点击发货助手。');
     return;
@@ -91,7 +91,7 @@ function installAssistant(demo,onDismiss) {
   host.id = ROOT;
   document.body.append(host);
   const ui = host.attachShadow({mode:'open'});
-  ui.innerHTML="<style>\n:host{all:initial;display:block;position:fixed;right:18px;bottom:20px;width:max-content;z-index:2147483600;font:13px/1.55 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;color:#182940;letter-spacing:0}\n*{box-sizing:border-box}section{display:flex;flex-direction:column;max-height:calc(var(--wm-view-h,100vh) - 16px);border-radius:16px;background:white;border:1px solid #cbd9e0;box-shadow:0 12px 50px #14284430;overflow:hidden}\nheader{display:flex;align-items:center;background:#122f40;color:white;gap:8px;padding:11px 12px;flex:none;white-space:nowrap;cursor:grab;touch-action:none;user-select:none}\nheader.moving{cursor:grabbing;background:#174559}header:focus-visible{outline:2px solid #6ae0c9;outline-offset:-4px;border-radius:14px}\nb{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}header i{flex:none;width:12px;height:18px;background:radial-gradient(circle,#81e6d6 1.6px,transparent 1.9px) 0 0/6px 6px}header small{color:#bef3e6}\nbutton,select{cursor:pointer;font:inherit;border:0;border-radius:7px}button{background:#e9eff4;color:#1e4059;font-weight:600;padding:8px 11px}button:hover:enabled{filter:brightness(.93)}button:disabled{cursor:default;opacity:.46}\nheader button,#logs{color:inherit;padding:2px;background:none;font-size:12px;font-weight:400}\nheader.compact{height:46px;padding:7px 10px;gap:6px}\nheader.compact button{flex:none;min-height:28px}\nheader.compact button:focus-visible{outline:2px solid #fff;outline-offset:1px}\n#compactState{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}\n#compactState[data-tone=ok]{color:#90eed5}\n#compactState[data-tone=bad]{color:#ffcf99}\n#compactStart,#compactStop{padding:4px 10px;font-weight:700;font-size:13px}\n#compactStart{background:#91ecd3;color:#083b38}\n#compactStop{background:#ffe2db;color:#942a25}\n#elapsed{font-variant-numeric:tabular-nums}\n#elapsed:empty{display:none}\n@media(max-width:310px){header.compact{gap:4px;padding-inline:7px}header.compact #elapsed{display:none}}\n#body{padding:15px;min-height:0;overflow:auto;overscroll-behavior:contain}\n@media(max-width:340px){header{padding:9px 8px;gap:5px}b{font-size:13px}#body{padding:10px}.row{flex-wrap:wrap}}\n[hidden]{display:none!important}article{color:#475f72;overflow-wrap:anywhere}\n.counts{display:flex;gap:6px;margin:11px 0 13px}.counts div{flex:1;padding:8px 2px;background:#eff5f8;text-align:center;border-radius:8px;font-size:12px;color:#516775}.counts strong{display:block;color:#122f40;font:600 23px/1.3 'Segoe UI',sans-serif}\n#status{background:#edf5fa;padding:9px 10px;border-radius:7px;color:#134d73;overflow-wrap:anywhere}\n#progress{margin:7px 0 11px;font-size:12px;color:#516775}\n.row{display:flex;align-items:center;gap:7px;margin:7px 0}#preview,#run{flex:1}#preview{color:#09675f;background:#dbf4ee}#run{background:#00776b;color:#fff;width:100%;font-size:14px;padding:10px 0}#stop{background:#ffede9;color:#ac3837}\nselect{color:#2d4d62;background:#edf2f6;padding:4px}label,.row span{font-size:12px;color:#527084}.row span{flex:1}\ndetails{border-top:1px solid #e3e9ed;margin-top:12px;padding-top:8px}\nsummary{font-size:12px;color:#506779;cursor:pointer}ul{margin:6px 0;max-height:108px;overflow:auto;padding:0;list-style:none;color:#465c6b;font-size:12px;line-height:1.7}li{overflow-wrap:anywhere}#logs{color:#17696a}\n#status.ok{background:#e3f6ed}.ok,#status.ok{color:#066356}#status.bad,#notice:not(:empty){background:#fff0e9;color:#963917}#notice:not(:empty){margin:8px 0;padding:9px;border-radius:6px}.bad{color:#a23624}#clear{width:100%;background:#fff6e6;border:1px solid #d79c50;color:#83420c;padding:9px}footer{font-size:11px;color:#726044;margin-top:7px}\n#resumeNow,#auto,#autoRecovery,#resumeApprove{width:100%;padding:10px 7px;color:white;background:#006e65;margin-bottom:7px;font-size:14px}\n#resume{width:100%;margin-bottom:7px;color:#09675f;background:#dbf4ee}\n#resumeBox{border:1px solid #9ecac5;border-radius:9px;padding:10px;background:#f5fbfa;margin:9px 0}\n#resumeSum{font-size:16px;font-weight:700;color:#065e56}\n#resumeIds{max-height:96px;overflow:auto;word-break:break-all;white-space:pre-line;font-variant-numeric:tabular-nums}\n#resumeCount{width:66px;padding:5px;margin-left:6px;font:inherit;border:1px solid #80a5a4;border-radius:5px}\n#resumeHint{font-size:12px;color:#884020;margin:7px 0}\n#resumeCancel{width:100%}\n#setupHint:not(:empty){margin:0 0 10px;padding:9px;border-radius:7px;background:#fff4df;color:#814301;overflow-wrap:anywhere}\n:host{pointer-events:none}\n#edgeTab,section{pointer-events:auto}\nsection{width:min(330px,calc(var(--wm-view-w,100vw) - 16px))}\n#shell[data-view=tab] section{display:none}\n/* 小条与图标等高，原图标处只放拖动手柄，避免鼠标停留时按钮移到指针下。 */\n#shell[data-view=peek] section{border-radius:13px}\n#shell[data-view=peek] header{height:50px}\n#shell[data-view=peek] header i{margin-inline:10px}\n#shell[data-view=peek]:not([data-left]) header i{order:1}\n#edgeTab{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;width:46px;height:52px;flex:none;padding:0;border:1px solid #315765;border-radius:13px;background:#122f40;color:#e6fff9;box-shadow:0 3px 12px #112b3c33;font-size:11px;font-weight:600;line-height:15px;touch-action:manipulation;user-select:none}\n#edgeTab svg{width:21px;height:21px;color:#96ead5;pointer-events:none}\n#edgeTab::after{content:\"\";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#94b5c1}\n#edgeTab[data-tone=busy]::after{background:#61ceff}\n#edgeTab[data-tone=ok]::after{background:#68efbb}\n#edgeTab[data-tone=bad]::after{background:#ffaf67}\n#edgeTab[data-tone=bad]{color:#ffcf99;border-color:#db965a}\n#edgeTab:hover,#edgeTab:focus-visible{background:#16505a}\n#edgeTab:focus-visible{outline:2px solid #087768;outline-offset:2px}\n#edgeLabel{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}\n</style>\n<div id=\"shell\" data-view=\"tab\">\n<section>\n<header id=\"grip\" tabindex=\"0\" title=\"拖动标题栏移动助手，双击回到右下角\" aria-label=\"发货助手，拖动或按方向键移动，双击或按 Home 键回到右下角\">\n  <i aria-hidden=\"true\"></i><b id=\"name\">西之月 · 发货助手</b>\n  <button id=\"compactStop\" hidden disabled title=\"立即停止后续操作\">停止</button>\n  <span id=\"compactState\" role=\"status\" aria-live=\"polite\" hidden></span>\n  <small id=\"elapsed\"></small>\n  <button id=\"compactStart\" hidden disabled aria-describedby=\"risk\">一键发货</button>\n  <button id=\"fold\" aria-expanded=\"false\" aria-controls=\"body\" title=\"展开并回到原位置\">展开</button>\n  <button id=\"dismiss\" title=\"关闭助手\" aria-label=\"关闭助手\">✕</button>\n</header>\n<div id=\"body\" hidden>\n<div id=\"setupHint\" role=\"status\"></div>\n<article id=\"scope\">按当前店铺、日期等筛选处理待采购订单</article>\n<div class=\"counts\"><div><strong id=\"n0\">–</strong>未申请运单</div><div><strong id=\"n1\">–</strong>运单申请中</div><div><strong id=\"n2\">–</strong>待提交采购</div></div>\n<div role=\"status\" aria-live=\"polite\" id=\"status\">请核对当前店铺和日期。一键发货会自动确认采购。</div>\n<div id=\"progress\">启动后可切换标签页。请保留本页，不要刷新或关闭。</div>\n<div class=\"row\"><span>基础等待时间 · 大批自动延长</span><select id=\"timeout\" aria-label=\"基础等待时间\"><option value=\"2\">2 分钟</option><option value=\"5\" selected>5 分钟</option><option value=\"10\">10 分钟</option><option value=\"20\">20 分钟</option><option value=\"30\">30 分钟</option></select></div>\n<div class=\"row\"><button id=\"preview\">预检订单</button><button id=\"stop\" disabled>立即停止</button></div>\n<button id=\"auto\" hidden disabled>一键预检并自动确认</button>\n<button id=\"run\" hidden disabled>启动并自动确认</button>\n<div id=\"notice\"></div>\n<button id=\"resumeNow\" hidden disabled>核对并确认本页全部订单</button>\n<button id=\"resume\" hidden>仅核对本页单号和金额</button>\n<div id=\"resumeBox\" hidden>\n<div id=\"resumeSum\"></div>\n<div>本页平台单号</div><div id=\"resumeIds\"></div>\n<div id=\"resumeHint\" role=\"status\"></div>\n<label>本次要确认几单<input id=\"resumeCount\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"单数\"></label>\n<button id=\"resumeApprove\" disabled>确认本页全部订单</button>\n<button id=\"resumeCancel\">返回助手，不确认</button>\n</div>\n<button id=\"autoRecovery\" hidden disabled>我已核查 ERP，预检并自动确认</button>\n<button id=\"clear\" hidden>我已核查 ERP，仅重新预检</button>\n<footer id=\"risk\">启动后会申请运单、下载面单并确认采购，可能产生费用。不会点击付款。</footer>\n<details open><summary>运行记录</summary><ul id=\"log\"></ul><button id=\"logs\">保存记录</button></details>\n</div></section>\n<button type=\"button\" id=\"edgeTab\" aria-label=\"发货助手，悬停或点击显示快捷栏\" aria-controls=\"grip\" aria-expanded=\"false\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n    <path d=\"M3 16H2V5h12v11H8m6-8h4l4 5v3h-2m-6 0h2m-2-3h8\"/><circle cx=\"5.5\" cy=\"17\" r=\"2.3\"/><circle cx=\"18\" cy=\"17\" r=\"2.3\"/>\n  </svg>\n  <span id=\"edgeLabel\">发货</span>\n</button>\n</div>\n";
+  ui.innerHTML="<style>\n:host{all:initial;display:block;position:fixed;right:18px;bottom:20px;width:max-content;z-index:2147483600;font:13px/1.55 \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif;color:#182940;letter-spacing:0}\n*{box-sizing:border-box}section{display:flex;flex-direction:column;max-height:calc(var(--wm-view-h,100vh) - 16px);border-radius:16px;background:white;border:1px solid #cbd9e0;box-shadow:0 12px 50px #14284430;overflow:hidden}\nheader{display:flex;align-items:center;background:#122f40;color:white;gap:8px;padding:11px 12px;flex:none;white-space:nowrap;cursor:grab;touch-action:none;user-select:none}\nheader.moving{cursor:grabbing;background:#174559}header:focus-visible{outline:2px solid #6ae0c9;outline-offset:-4px;border-radius:14px}\nb{font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}header i{flex:none;width:12px;height:18px;background:radial-gradient(circle,#81e6d6 1.6px,transparent 1.9px) 0 0/6px 6px}header small{color:#bef3e6}\nbutton,select{cursor:pointer;font:inherit;border:0;border-radius:7px}button{background:#e9eff4;color:#1e4059;font-weight:600;padding:8px 11px}button:hover:enabled{filter:brightness(.93)}button:disabled{cursor:default;opacity:.46}\nheader button,#logs{color:inherit;padding:2px;background:none;font-size:12px;font-weight:400}\nheader.compact{height:46px;padding:7px 10px;gap:6px}\nheader.compact button{flex:none;min-height:28px}\nheader.compact button:focus-visible{outline:2px solid #fff;outline-offset:1px}\n#compactState{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}\n#compactState[data-tone=ok]{color:#90eed5}\n#compactState[data-tone=bad]{color:#ffcf99}\n#compactStart,#compactStop{padding:4px 10px;font-weight:700;font-size:13px}\n#compactStart{background:#91ecd3;color:#083b38}\n#compactReview{background:#fff1d6;color:#733a05;font-weight:600;padding:4px 8px}\nheader.compact:has(#compactReview:not([hidden])) #elapsed{display:none}\n#compactStop{background:#ffe2db;color:#942a25}\n#elapsed{font-variant-numeric:tabular-nums}\n#elapsed:empty{display:none}\n@media(max-width:310px){header.compact{gap:4px;padding-inline:7px}header.compact #elapsed{display:none}}\n#body{padding:15px;min-height:0;overflow:auto;overscroll-behavior:contain}\n@media(max-width:340px){header{padding:9px 8px;gap:5px}b{font-size:13px}#body{padding:10px}.row{flex-wrap:wrap}}\n[hidden]{display:none!important}article{color:#475f72;overflow-wrap:anywhere}\n.counts{display:flex;gap:6px;margin:11px 0 13px}.counts div{flex:1;padding:8px 2px;background:#eff5f8;text-align:center;border-radius:8px;font-size:12px;color:#516775}.counts strong{display:block;color:#122f40;font:600 23px/1.3 'Segoe UI',sans-serif}\n#status{background:#edf5fa;padding:9px 10px;border-radius:7px;color:#134d73;overflow-wrap:anywhere}\n#progress{margin:7px 0 11px;font-size:12px;color:#516775}\n.row{display:flex;align-items:center;gap:7px;margin:7px 0}#preview,#run{flex:1}#preview{color:#09675f;background:#dbf4ee}#run{background:#00776b;color:#fff;width:100%;font-size:14px;padding:10px 0}#stop{background:#ffede9;color:#ac3837}\nselect{color:#2d4d62;background:#edf2f6;padding:4px}label,.row span{font-size:12px;color:#527084}.row span{flex:1}\ndetails{border-top:1px solid #e3e9ed;margin-top:12px;padding-top:8px}\nsummary{font-size:12px;color:#506779;cursor:pointer}ul{margin:6px 0;max-height:108px;overflow:auto;padding:0;list-style:none;color:#465c6b;font-size:12px;line-height:1.7}li{overflow-wrap:anywhere}#logs{color:#17696a}\n#status.ok{background:#e3f6ed}.ok,#status.ok{color:#066356}#status.bad,#notice:not(:empty){background:#fff0e9;color:#963917}#notice:not(:empty){margin:8px 0;padding:9px;border-radius:6px}.bad{color:#a23624}#clear{width:100%;background:#fff6e6;border:1px solid #d79c50;color:#83420c;padding:9px}footer{font-size:11px;color:#726044;margin-top:7px}\n#resumeNow,#auto,#autoRecovery,#resumeApprove{width:100%;padding:10px 7px;color:white;background:#006e65;margin-bottom:7px;font-size:14px}\n#resume{width:100%;margin-bottom:7px;color:#09675f;background:#dbf4ee}\n#resumeBox{border:1px solid #9ecac5;border-radius:9px;padding:10px;background:#f5fbfa;margin:9px 0}\n#resumeSum{font-size:16px;font-weight:700;color:#065e56}\n#resumeIds{max-height:96px;overflow:auto;word-break:break-all;white-space:pre-line;font-variant-numeric:tabular-nums}\n#resumeCount{width:66px;padding:5px;margin-left:6px;font:inherit;border:1px solid #80a5a4;border-radius:5px}\n#resumeHint{font-size:12px;color:#884020;margin:7px 0}\n#resumeCancel{width:100%}\n#setupHint:not(:empty){margin:0 0 10px;padding:9px;border-radius:7px;background:#fff4df;color:#814301;overflow-wrap:anywhere}\n:host{pointer-events:none}\n#edgeTab,section{pointer-events:auto}\nsection{width:min(330px,calc(var(--wm-view-w,100vw) - 16px))}\n#shell[data-view=tab] section{display:none}\n/* 小条与图标等高，原图标处只放拖动手柄，避免鼠标停留时按钮移到指针下。 */\n#shell[data-view=peek] section{border-radius:13px}\n#shell[data-view=peek] header{height:50px}\n#shell[data-view=peek] header i{margin-inline:10px}\n#shell[data-view=peek]:not([data-left]) header i{order:1}\n#edgeTab{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;width:46px;height:52px;flex:none;padding:0;border:1px solid #315765;border-radius:13px;background:#122f40;color:#e6fff9;box-shadow:0 3px 12px #112b3c33;font-size:11px;font-weight:600;line-height:15px;touch-action:manipulation;user-select:none}\n#edgeTab svg{width:21px;height:21px;color:#96ead5;pointer-events:none}\n#edgeTab::after{content:\"\";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#94b5c1}\n#edgeTab[data-tone=busy]::after{background:#61ceff}\n#edgeTab[data-tone=ok]::after{background:#68efbb}\n#edgeTab[data-tone=bad]::after{background:#ffaf67}\n#edgeTab[data-tone=bad]{color:#ffcf99;border-color:#db965a}\n#edgeTab:hover,#edgeTab:focus-visible{background:#16505a}\n#edgeTab:focus-visible{outline:2px solid #087768;outline-offset:2px}\n#edgeLabel{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}\n</style>\n<div id=\"shell\" data-view=\"tab\">\n<section>\n<header id=\"grip\" tabindex=\"0\" title=\"拖动标题栏移动助手，双击回到右下角\" aria-label=\"发货助手，拖动或按方向键移动，双击或按 Home 键回到右下角\">\n  <i aria-hidden=\"true\"></i><b id=\"name\">西之月 · 发货助手</b>\n  <button id=\"compactStop\" hidden disabled title=\"立即停止后续操作\">停止</button>\n  <span id=\"compactState\" role=\"status\" aria-live=\"polite\" hidden></span>\n  <small id=\"elapsed\"></small>\n  <button id=\"compactReview\" hidden disabled title=\"已在 ERP 核实上次订单，仅重新预检，不提交\">已核查，仅预检</button>\n  <button id=\"compactStart\" hidden disabled aria-describedby=\"risk\">一键发货</button>\n  <button id=\"fold\" aria-expanded=\"false\" aria-controls=\"body\" title=\"展开并回到原位置\">展开</button>\n  <button id=\"dismiss\" title=\"关闭助手\" aria-label=\"关闭助手\">✕</button>\n</header>\n<div id=\"body\" hidden>\n<div id=\"setupHint\" role=\"status\"></div>\n<article id=\"scope\">按当前店铺、日期等筛选处理待采购订单</article>\n<div class=\"counts\"><div><strong id=\"n0\">–</strong>未申请运单</div><div><strong id=\"n1\">–</strong>运单申请中</div><div><strong id=\"n2\">–</strong>待提交采购</div></div>\n<div role=\"status\" aria-live=\"polite\" id=\"status\">请核对当前店铺和日期。一键发货会自动确认采购。</div>\n<div id=\"progress\">启动后可切换标签页。请保留本页，不要刷新或关闭。</div>\n<div class=\"row\"><span>基础等待时间 · 大批自动延长</span><select id=\"timeout\" aria-label=\"基础等待时间\"><option value=\"2\">2 分钟</option><option value=\"5\" selected>5 分钟</option><option value=\"10\">10 分钟</option><option value=\"20\">20 分钟</option><option value=\"30\">30 分钟</option></select></div>\n<div class=\"row\"><button id=\"preview\">预检订单</button><button id=\"stop\" disabled>立即停止</button></div>\n<button id=\"auto\" hidden disabled>一键预检并自动确认</button>\n<button id=\"run\" hidden disabled>启动并自动确认</button>\n<div id=\"notice\"></div>\n<button id=\"resumeNow\" hidden disabled>核对并确认本页全部订单</button>\n<button id=\"resume\" hidden>仅核对本页单号和金额</button>\n<div id=\"resumeBox\" hidden>\n<div id=\"resumeSum\"></div>\n<div>本页平台单号</div><div id=\"resumeIds\"></div>\n<div id=\"resumeHint\" role=\"status\"></div>\n<label>本次要确认几单<input id=\"resumeCount\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"单数\"></label>\n<button id=\"resumeApprove\" disabled>确认本页全部订单</button>\n<button id=\"resumeCancel\">返回助手，不确认</button>\n</div>\n<button id=\"autoRecovery\" hidden disabled>我已核查 ERP，预检并自动确认</button>\n<button id=\"clear\" hidden>我已核查 ERP，仅重新预检</button>\n<footer id=\"risk\">启动后会申请运单、下载面单并确认采购，可能产生费用。不会点击付款。</footer>\n<details open><summary>运行记录</summary><ul id=\"log\"></ul><button id=\"logs\">保存记录</button></details>\n</div></section>\n<button type=\"button\" id=\"edgeTab\" aria-label=\"发货助手，悬停或点击显示快捷栏\" aria-controls=\"grip\" aria-expanded=\"false\">\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n    <path d=\"M3 16H2V5h12v11H8m6-8h4l4 5v3h-2m-6 0h2m-2-3h8\"/><circle cx=\"5.5\" cy=\"17\" r=\"2.3\"/><circle cx=\"18\" cy=\"17\" r=\"2.3\"/>\n  </svg>\n  <span id=\"edgeLabel\">发货</span>\n</button>\n</div>\n";
   const $ = id => ui.getElementById(id);
   $('name').textContent+=' '+VERSION;
   // 有时工具栏已经读到了新文件，但浏览器还按旧版清单分配权限。
@@ -312,7 +312,7 @@ function installAssistant(demo,onDismiss) {
     return {total,page,next,limit,count,more:!!limit && page*limit<total};
   }
   let running=false, submitting=false, stopped=false, plan=null, snapshot='', phase='', task='', since=0, timer;
-  let pending=null, warnings=new Set(), observedError='', lookupUntil=0;
+  let pending=null, warnings=new Set(), observedError='';
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const seconds=()=>Math.floor((Date.now()-since)/1000);
   const note=(s,type='')=>{
@@ -347,13 +347,52 @@ function installAssistant(demo,onDismiss) {
     if (n) saveMarker('确认订单',n,{held:true});
     else saveMarker(null);
   }
+  // 已点确认且移出时，若未收到明确成功提示，只保留本批单号的本地防重摘要。
+  const guardKey=ROOT+'-missing-receipts';
+  function receiptGuards() {
+    if (demo) return new Map();
+    try {
+      const raw=localStorage.getItem(guardKey);
+      if (!raw) return new Map();
+      const rows=JSON.parse(raw);
+      if (!Array.isArray(rows) || rows.some(r=>!Array.isArray(r) || r.length!==2 ||
+          typeof r[0]!=='string' || !/^[a-f0-9]{64}$/.test(r[0]) || !Number.isSafeInteger(r[1]))) throw Error();
+      const live=rows.filter(r=>r[1]>Date.now());
+      if (live.length!==rows.length) localStorage.setItem(guardKey,JSON.stringify(live));
+      return new Map(live);
+    } catch { fail('无法读取防重记录，未继续操作。请核对 ERP。'); }
+  }
+  async function receiptHash(id) {
+    if (!idOK(id) || !globalThis.crypto?.subtle) fail('无法核对本地防重记录，已停止。');
+    const bytes=Uint8Array.from('wm-receipt:'+id,c=>c.charCodeAt(0));
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function rememberMissing(ids) {
+    const hashes=await Promise.all(ids.map(receiptHash));
+    check();
+    ownRecord();
+    const holds=receiptGuards(),until=Date.now()+30*86400000;
+    for (const hash of hashes) holds.set(hash,until);
+    try {
+      const data=JSON.stringify([...holds]);
+      localStorage.setItem(guardKey,data);
+      if (localStorage.getItem(guardKey)!==data) throw Error();
+    } catch { fail('本地防重记录未保存，已保留中断保护。'); }
+  }
+  async function protectedOrders(items) {
+    const holds=receiptGuards();
+    if (!holds.size || !items.size) return [];
+    const ids=[...items.keys()], hashes=await Promise.all(ids.map(receiptHash));
+    check();
+    return ids.filter((id,i)=>holds.has(hashes[i]));
+  }
   function ownRecord() {
     if (JSON.stringify(marker())!==JSON.stringify(pending))
       fail('操作记录已变化，不覆盖其他窗口的中断。');
   }
   function check() {
     if (stopped || !host.isConnected) fail('已停止。已发出的请求不会撤销。');
-    if (lookupUntil && Date.now()>=lookupUntil) fail('本轮只读核对已到时，已停止查询。请查 ERP 订单日志，勿重复提交。');
     if (!demo && (!url() || self!==top)) fail('已离开订单页，请返回并核实当前进度。');
     if (pending) {
       if (submitting) ownRecord();
@@ -457,7 +496,7 @@ function installAssistant(demo,onDismiss) {
     c.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:dy,deltaMode:0,
       clientX:r.left+Math.min(300,r.width/2),clientY:r.top+Math.min(155,r.height/2),view:window}));
   }
-  async function pageIDs(s,p,lookup=null,visit=null) {
+  async function pageIDs(s,p,visit=null) {
     if (!p.count) return [];
     const c=canvas();
     if (!c) {
@@ -469,7 +508,6 @@ function installAssistant(demo,onDismiss) {
       let first=screenIDs(c)[0],settled=0;
       for (let i=0;i<Math.min(90,p.count+4);i++) {
         check();
-        if (lookup) lookup.guard();
         if (!c.isConnected || busy()) fail('读取订单时列表刷新，请重新预检。');
         wheel(c,-Math.max(1200,p.count*300)); await delay(150);
         const x=screenIDs(c)[0];
@@ -484,10 +522,8 @@ function installAssistant(demo,onDismiss) {
     for (let i=0;i<p.count+4;i++) {
       check();
       if (!c.isConnected || busy()) fail('读取订单时列表刷新，请重新预检。');
-      if (lookup) lookup.guard();
-      const shown=visit?await visit(c):screenIDs(c,!!lookup);
+      const shown=visit?await visit(c):screenIDs(c);
       shown.forEach(v=>seen.add(v));
-      if (lookup && seen.size<=p.count && lookup.found(seen)) return [...seen];
       if (!submitting) status('正在核对“'+s+'”第 '+p.page+' 页，已读 '+seen.size+' / '+p.count+' 个系统单号');
       if (seen.size>=p.count) break;
       if (prev===shown.join(',')) stale++; else stale=0;
@@ -496,7 +532,7 @@ function installAssistant(demo,onDismiss) {
       wheel(c,Math.max(65,Math.min(290,Math.floor((rect(c).height-55)*.57))));
       await delay(120);
     }
-    if (prev && !lookup) await rewind();
+    if (prev) await rewind();
     if (seen.size!==p.count) {
       const q=pagination();
       if (q && q.page===p.page && q.limit===p.limit && q.total!==p.total)
@@ -709,7 +745,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
         }
         return visibleIds;
       }
-      if (c) await pageIDs(s,batch,null,visit);
+      if (c) await pageIDs(s,batch,visit);
       else await visit();
       if (seen.size!==batch.pageIds.length || batch.pageIds.some(id=>!seen.has(id)) || picked.size!==wanted.size)
         fail('同页单号未能全部核对，未提交。');
@@ -737,7 +773,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     .match(/库存不足|余额不足|采购失败|提交失败|失败|出错|错误|异常|超时|无权限|不足|请重试|失效|未成功|未完成|无法|不能|有误|已取消|请先选择|请选择有效|重新登录|需要登录|请登录|网络不稳定/)?.[0];
   const isBad=x=>!!errorWord(x);
   let receipt=false;
-  // “操作成功”也可能来自搜索、下载等请求。只有明确的采购结果才能省去最后的核对。
+  // “操作成功”也可能来自搜索、下载等请求。仅用明确的成功提示区分哪些原单需要本地防重。
   const purchaseReceipt=/^(?:发起采购成功|采购成功|(?:采购)?订单(?:已)?提交成功|下单成功|成功(?:采购|下单))[！!。]?$/;
   const positive=(s,x)=>!isBad(x) && (s===C?purchaseReceipt:s===B?/下载成功|提交成功|任务已提交|下载中心|面单已|成功下载|生成成功|完成下载|已完成/:/成功|已提交/).test(x);
   const alerts = () => visible('.el-message,.el-notification,[role=alert],.ant-message-notice');
@@ -964,13 +1000,24 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       note('当前页已核齐 '+quick.items.size+' 单，无需逐个切换分类。','ok');
     } else note('逐个核对三个分类中的订单。');
     const items=quick?quick.items:await collect();
+    const skipped=await protectedOrders(items);
+    if (skipped.length) {
+      for (const id of skipped) items.delete(id);
+      for (const [i,s] of stages.entries()) showCount(i,[...items.values()].filter(value=>value===s).length);
+      note('已跳过 '+skipped.length+' 单曾点过确认但缺回执的原单，避免再次采购。请在 ERP 核对这些订单。');
+    }
     if (!items.size) {
+      if (skipped.length) {
+        compactText='已跳过 '+skipped.length+' 单';
+        status('已跳过 '+skipped.length+' 单缺回执的原单，未重复提交。请核对 ERP 订单日志。');
+        return;
+      }
       compactText='暂无订单';
       status('三个状态都没有订单，无需操作。','ok'); return;
     }
     plan={items,at:Date.now(),snapshot};
     status('已核对 '+items.size+' 单。请确认当前店铺、日期和数量。','ok');
-    $('progress').textContent='预检完成，未勾选或提交订单';
+    $('progress').textContent='预检完成，未勾选或提交订单'+(skipped.length?'。已跳过 '+skipped.length+' 单缺回执的原单。':'');
     note('核对通过 · '+items.size+' 个不同的系统单号 · 用时 '+((Date.now()-since)/1000).toFixed(1)+' 秒','ok');
     $('run').textContent=demo?'模拟执行 '+items.size+' 单':'启动并自动确认 '+items.size+' 单';
     note('范围已锁定。新出现的单号不会加入本次执行。','ok');
@@ -1200,7 +1247,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     note('已点击“'+action+'”一次');
     return match.d;
   }
-  // 提交之后，只读查询整个分类。新单可能填满首页，原单也可能被挤到下一页。
+    // 提交之后，只读查询整个分类。新单可能填满首页，原单也可能被挤到下一页。
   // 整个核对过程不勾选任何行，只有页数、总数和单号能互相印证才采用结果。
   function remainingInStage(s,batch,scope) {
     return stableList(s,()=>scanRemaining(s,batch,scope));
@@ -1225,179 +1272,6 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     scope.defer(s,seen);
     return left;
   }
-    // 只查看订单管理中的主分类。不要进入侧栏“已采订单”，也不改写搜索条件。
-  function mainSelected(name) {
-    let e=tab(name);
-    const ownLabel=new RegExp('^'+name+'(?:[（(]?[0-9,]+[）)]?)?$');
-    for (let i=0;e && i<5 && ownLabel.test(txt(e));i++,e=e.parentElement) {
-      if (active(e)) return true;
-    }
-    return false;
-  }
-  // 物流分类本身不代表采购成功，必须在本行的“采购状态”列看到“已采购”。
-  function purchasedRows() {
-    const table=one(tables(),'订单表格');
-    if (!table) return [];
-    const columns=all('thead th',table).map(txt);
-    const col=columns.indexOf('采购状态');
-    if (col<0 || columns.lastIndexOf('采购状态')!==col) return [];
-    return rows().filter(({r})=>{
-      const cell=r.cells[col];
-      return show(cell) && /^已采购(?:$|OP\d+|采购单状态)/.test(txt(cell)) &&
-        !/失败|取消|作废|未采购|待采购|未支付|待支付/.test(txt(cell));
-    }).map(row=>row.id);
-  }
-  function purchasedCanvasRows(c) {
-    const box=rect(c), positions=canvasRows(c,true), cells=[];
-    for (const e of nodes('a,span,div,b,strong,p,em,label,small,[role=cell]')) {
-      if (e.childElementCount>4 || e.closest(dialogCSS)) continue;
-      const text=txt(e);
-      if (!/^(采购状态|已采购|未采购|待采购|采购失败|已取消|已作废|待支付|未支付|已退款)$/.test(text) ||
-          Array.from(e.children).some(child=>txt(child)===text) || !onScreen(e)) continue;
-      const r=rect(e);
-      if (r.left<box.left+80 || r.left>=box.right || r.top<box.top-8 || r.bottom>box.bottom+2) continue;
-      cells.push({text,x:r.left,y:r.top+r.height/2,top:r.top});
-    }
-    const heads=cells.filter(v=>v.text==='采购状态' && v.top<=box.top+55);
-    const verified=new Map();
-    if (heads.length!==1) return verified;
-    const column=cells.filter(v=>v.text!=='采购状态' && Math.abs(v.x-heads[0].x)<=40 && v.top>=box.top+28);
-    const centers=positions.map(({r})=>r.top+r.height/2);
-    for (let i=0;i<positions.length;i++) {
-      // 画布的列分别渲染。按相邻系统单号行距限制纵向范围，避开滚动中重叠的行。
-      const y=centers[i], gap=Math.min(y-(centers[i-1]??-Infinity),(centers[i+1]??Infinity)-y);
-      const {id,r}=positions[i];
-      if (gap<Math.max(36,r.height*1.5) || positions.some((p,j)=>j!==i && p.id===id)) continue;
-      const line=column.filter(v=>Math.abs(v.y-y)<=Math.min(44,gap*.45));
-      if (line.length===1 && line[0].text==='已采购')
-        verified.set(id,[r.left,r.top,line[0].x,line[0].y].join('/'));
-    }
-    return verified;
-  }
-  async function verifyPurchased(batch,scope,checkFailures) {
-    const wanted=new Set(batch.ids), raw=JSON.stringify(pending), paid='已采购';
-    const recorded=pending?.count+(scope.waiting?(pending?.prior||0):0);
-    if (!wanted.size || wanted.size!==batch.ids.length || !batch.ids.every(idOK) ||
-        pending?.action!=='确认订单' || recorded!==wanted.size)
-      fail('缺少本次确认时的完整系统单号，不能自动判定。');
-    const unchanged=()=>{
-      check();
-      if (JSON.stringify(marker())!==raw) fail('原确认记录已变化，请核实 ERP。');
-    };
-    const categories=[paid,...['发货中','已发货','待发货'].filter(name=>tab(name))];
-    let current=paid;
-    const inLedger=()=>mainSelected(current) && !mainSelected('待采购') && !active(tab(C)) &&
-      !button(labels[C]) && !categories.some(n=>n!==current && mainSelected(n));
-    const guard=()=>{
-      unchanged();
-      safe();
-      if (!inLedger()) fail('当前没有选中“'+current+'”，未判定成功。');
-    };
-    async function ready(page) {
-      const got=await until('正在读取“'+current+'”第 '+page+' 页',()=>{
-        unchanged();
-        ensureNoDialog();
-        if (busy() || !inLedger()) return;
-        const p=pagination();
-        if (!p || p.page!==page || !emptyOrRows(p)) return;
-        const ids=screenIDs(canvas());
-        if (ids.length>p.count || (!p.total && ids.length)) return;
-        return {key:[p.page,p.limit,p.total,...ids].join('/'),p};
-      },700,orderWait(wanted.size));
-      guard();
-      return got.p;
-    }
-    async function scan(already) {
-      const matched=new Set(), seen=new Set();
-      const count=()=>already.size+matched.size;
-      let p=await ready(1);
-      while (p.total) {
-        const here=p;
-        function guardPage() {
-          guard();
-          const q=pagination();
-          if (q && q.page===here.page && q.limit===here.limit && q.total!==here.total)
-            throw new ListChanged(current+'列表总数持续变化，未确认结果。');
-          if (!q || q.page!==here.page || q.limit!==here.limit)
-            fail(current+'列表在读取时发生变化，未确认结果。');
-        }
-        status('正在核对“'+current+'”第 '+p.page+' 页，已找到 '+count()+' / '+wanted.size+' 单');
-        const proof=new Set();
-        const visit=async c=>{
-          const visible=screenIDs(c,true);
-          if (current!==paid && visible.some(id=>wanted.has(id) && !already.has(id) && !proof.has(id))) {
-            // 画布滚动时两列可能分帧更新，单号和同一行的状态必须在两次读数中位置一致。
-            const first=purchasedCanvasRows(c);
-            await delay(200);
-            guardPage();
-            const second=purchasedCanvasRows(c);
-            if (visible.join('/')!==screenIDs(c,true).join('/')) return [];
-            for (const id of visible) {
-              if (first.has(id) && first.get(id)===second.get(id)) proof.add(id);
-            }
-          }
-          return visible;
-        };
-        const found=local=>batch.ids.every(id=>already.has(id) || matched.has(id) ||
-          (local.has(id) && (current===paid || proof.has(id))));
-        const ids=await pageIDs(current,p,{guard:guardPage,found},visit);
-        guardPage();
-        if (current!==paid && !canvas()) for (const id of purchasedRows()) proof.add(id);
-        const visibleNow=screenIDs(canvas(),true);
-        if (!visibleNow.length || visibleNow.some(id=>!ids.includes(id)) || ids.length>p.count)
-          fail(current+'单号在读取时发生变化，未确认结果。');
-        for (const id of ids) {
-          if (seen.has(id)) fail(current+'分页中出现重复系统单号，未继续。');
-          seen.add(id);
-          if (wanted.has(id) && !already.has(id) && (current===paid || proof.has(id))) matched.add(id);
-        }
-        note(current+' · 第 '+p.page+' 页，累计核实原单 '+count()+' / '+wanted.size+' 单。');
-        if (count()===wanted.size || !p.more) break;
-        if (disabled(p.next)) fail(current+'列表还有下一页，但无法翻页。');
-        tap(p.next);
-        p=await ready(here.page+1);
-        if (p.limit!==here.limit) fail(current+'翻页时每页条数变化。');
-        if (p.total!==here.total) throw new ListChanged(current+'翻页时订单总数持续变化。');
-      }
-      if (!p.total) note(current+' · 列表暂时为空，累计核实 '+count()+' / '+wanted.size+' 单。');
-      return matched;
-    }
-    safe(C);
-    checkFailures();
-    unchanged();
-    note((pending.prior?'前批仍有待核订单':'未收到可单独核实的回执')+'，自动打开已采购，按 '+wanted.size+' 个完整系统单号核对。不重复提交。');
-    // 各个主分类只进入一次，找到全部原单就结束，不循环刷新空列表。
-    const matched=new Set();
-    for (const name of categories) {
-      if (matched.size===wanted.size) break;
-      unchanged();
-      safe();
-      current=name;
-      compactText='只读核对 · '+current;
-      renderCompact();
-      await chooseTab(current,inLedger);
-      const result=await scan(matched);
-      for (const id of result) matched.add(id);
-    }
-    guard();
-    await chooseTab('待采购',()=>!mainSelected(current) && !!(tab(A)&&tab(B)&&tab(C)));
-    unchanged();
-    safe();
-    checkFailures();
-    if (await remainingInStage(C,batch,scope)) fail('已核对的原单仍在待提交采购中，未继续。');
-    unchanged();
-    safe(C);
-    checkFailures();
-    if (batch.failed!==null && failureCount(C)===null) fail('无法核实采购失败数量，请核查。');
-    if (matched.size===wanted.size) note('已逐单核实全部 '+wanted.size+' 单的采购结果，已返回待采购。','ok');
-    else {
-      const msg='采购结果只核实 '+matched.size+' / '+wanted.size+' 单';
-      if (!scope.waiting) fail(msg+'，已暂停，未重复提交。');
-      note(msg+'，已返回待采购，未核实的订单不会再提交。');
-    }
-    return matched;
-  }
-
   async function after(s,batch,scope) {
     let waitingResult=false;
     await until('等待'+labels[s]+'返回结果',()=>{
@@ -1408,8 +1282,8 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
         if (blocked) fail(blocked.block);
         if (states.some(v=>v.wait) && !waitingResult) {
           waitingResult=true;
-          status('已点击确认订单，等待 ERP 处理完成和采购回执。');
-          note('确认后出现进度窗口，等待回执，不会重复点击。');
+          status('已点击确认订单，等待 ERP 完成加载。');
+          note('确认后等待进度窗口关闭，不重复点击。');
           describeDialogs();
         }
       } else if (ds.some(d=>isBad(txt(d)))) fail('ERP 的结果弹窗显示异常，请核查。');
@@ -1436,27 +1310,12 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
           safe(s);
           checkFailures();
           if (batch.failed!==null && failureCount(C)===null) fail('不能核对采购失败数量，已停止。');
-          // 先做完预检清单；前一批没收到回执时，后到的通用提示不能替前一批作证。
-          if (!receipt || pending.prior) {
-            if (scope.waiting && !scope.allAttempted()) {
-              note('原单已移出，缺少独立回执，保留单号到最后一次核对。');
-              return new Set();
-            }
-            if (!pending.prior) {
-              const untilReceipt=Math.min(deadline,Date.now()+1200);
-              while (!receipt && Date.now()<untilReceipt) { await delay(180); check(); }
-              safe(s);
-              checkFailures();
-              if (receipt) return;
-            }
-            const lookup=scope.waiting?{...batch,ids:scope.waiting()}:batch;
-            task='本轮确认结束，核对采购结果';
-            note('本轮原单均已点确认并移出待提交采购。停止发货操作，只核对一次结果。');
-            // 分类切换、加载、滚动、翻页和返回待采购共用同一个期限。绝不延长到下一轮。
-            lookupUntil=Date.now()+45000;
-            try { return await verifyPurchased(lookup,scope,checkFailures); }
-            catch(e) { fail('采购回执无法单独核实。'+e.message); }
-            finally { lookupUntil=0; }
+          // 只看这批原单是否全部移出。没有成功提示也结束，不打开其他分类。
+          if (!demo && !receipt) {
+            await rememberMissing(batch.ids);
+            safe(C);
+            checkFailures();
+            if (batch.failed!==null && failureCount(C)===null) fail('不能核对采购失败数量，已停止。');
           }
         }
         return;
@@ -1472,6 +1331,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       backoff=Math.min(30000,backoff*2);
     }
   }
+
   async function perform(s,batch,scope) {
     const ids=batch.ids;
     task=labels[s]+' '+ids.length+' 单';
@@ -1493,11 +1353,11 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       submittedPage=null;
       scope.confirmed(ids);
     }
-    const matched=await after(s,batch,scope);
+    await after(s,batch,scope);
     check();
     ownRecord();
-    if (s===C) scope.verified(matched||ids);
-    keepUnverified(scope.waiting().length);
+    if (s===C) scope.moved(ids);
+    saveMarker(null);
     note(s===B?'面单弹窗已关闭，继续核对采购状态。':ids.length+' 单已移出“'+s+'”。','ok');
     task='';
   }
@@ -1513,6 +1373,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     }
     const deferred=new Set();
     const items=fresh?expected:await stableList('待采购',()=>collect(expected,deferred));
+    if (!fresh && (await protectedOrders(items)).length) fail('预检后出现缺回执的原单，未重复采购。请重新预检。');
     if (deferred.size) note('启动复核时发现 '+deferred.size+' 个新单号，已排除，仍按预检的 '+items.size+' 单执行。');
     if (marker()) fail('其他窗口已有待核查操作，已停止。');
     $('progress').textContent='已复核 '+items.size+' 单，正在自动处理';
@@ -1520,7 +1381,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     const baseline=failureCount(C);
     let step='处理中';
     const progress=()=>{
-      runSummary='本批 '+items.size+' 单 · 已核实 '+done.size+' · 已点确认待核实 '+(attempted.size-done.size)+' · 未点确认 '+(items.size-attempted.size);
+      runSummary='本批 '+items.size+' 单 · 已移出待提交采购 '+done.size+' 单 · 已点确认 '+attempted.size+' 单 · 未点确认 '+(items.size-attempted.size);
       $('progress').textContent=runSummary;
       compactText=(attempted.size>done.size?'已点确认':step)+' '+attempted.size+'/'+items.size;
       renderCompact();
@@ -1528,8 +1389,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     const scope={
       wasConfirmed:id=>attempted.has(id),
       confirmed(ids) { for (const id of ids) attempted.add(id); progress(); },
-      verified(ids) { for (const id of ids) done.add(id); progress(); },
-      waiting:()=>[...attempted].filter(id=>!done.has(id)),
+      moved(ids) { for (const id of ids) done.add(id); progress(); },
       allAttempted:()=>attempted.size===items.size,
       checkFailures() {
         const now=failureCount(C);
@@ -1576,9 +1436,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
         if (!batch) return;
         await perform(s,batch,scope);
         if (s!==C) batch.ids.forEach(x=>used[index].add(x));
-        if (s===C && scope.waiting().length) {
-          note(runSummary+'。'+(scope.allAttempted()?'':'继续处理其余原单，待核单不会再提交。'));
-        }
+        if (s===C && !scope.allAttempted()) note(runSummary+'。继续处理其余原单。');
         lastProgress=Date.now(); interval=1200;
         progress();
         if (s===B || !batch.more || scope.allAttempted()) return;
@@ -1597,12 +1455,11 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       await delay(interval);
       interval=Math.min(15000,interval*1.7);
     }
-    if (done.size!==items.size)
-      fail('本轮发货操作已结束，仍有 '+(items.size-done.size)+' 单待核查。已停止查询，请看 ERP 订单日志，勿重复提交。');
+    if (done.size!==items.size) fail('仍有原单未移出待提交采购，已停止。');
     compactText='已完成 '+done.size+' 单';
     status(done.size+' 单已执行到确认订单，并移出待提交采购。','ok');
-    if (deferred.size) $('progress').textContent='已核对本批 '+done.size+' 单。另有 '+deferred.size+' 个预检外单号，未处理。';
-    note(runSummary+'。已完成本批，请在 ERP 核对已采购和失败列表。','ok');
+    if (deferred.size) $('progress').textContent='本批 '+done.size+' 单均已移出待提交采购。另有 '+deferred.size+' 个预检外单号，未处理。';
+    note(runSummary+'。本轮结束，不再查询其他分类。','ok');
   }
   let displayedMarker=null, waitingForUser=false;
     // 从打开的第二步接续。仅核对当前已经选好的整页，不调用预检、全选或提交订单。
@@ -1756,13 +1613,13 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     const sent=JSON.stringify(pending);
     tap(current.b);
     note('已点击“确认订单”一次。没有重放提交订单。');
-    $('progress').textContent='正在核查 ERP 回执和原单去向。';
+    $('progress').textContent='正在等待 ERP 加载并检查本页原单是否移出待提交采购。';
     await after(C,batch,{defer(){}});
     check();
     resumeUnchanged(sent);
     keepUnverified(prior);
     submittedPage=null;
-    status('已核实本页 '+current.count+' 单的采购结果，原单已移出待提交采购。','ok');
+    status('本页 '+current.count+' 单已点确认并移出待提交采购。','ok');
     $('progress').textContent=prior?'前批还有 '+prior+' 单待核实，已保留中断记录。':'仅续接了本页，没有处理其他订单。';
     note('已完成本页续接，共 '+current.count+' 单。','ok');
   }
@@ -1829,8 +1686,8 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       }
     } finally { waitingForUser=false; renderCompact(); }
   }
-  // 收起栏与完整面板共用任务、预检清单和中断保护。它不提供解除中断的快捷入口。
-  let compactText='';
+  // 旧版确认中断没有保存单号。仅允许用户核对后重查，不能从小条重放上次确认。
+  let compactText='',priorReview=null;
   const quickBar=()=>$('body').hidden;
   function renderCompact() {
     const folded=quickBar(), state=$('compactState'), launch=$('compactStart'), halt=$('compactStop');
@@ -1841,6 +1698,9 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     $('name').hidden=folded;
     state.hidden=!folded;
     launch.hidden=launch.disabled=!folded || running || blocked;
+    const reviewButton=$('compactReview');
+    reviewButton.hidden=reviewButton.disabled=!folded || running || !priorReview ||
+      displayedMarker!==priorReview || !!resumeReview;
     halt.hidden=!folded || !running;
     halt.disabled=halt.hidden || stopped;
     if (!folded) return;
@@ -1852,12 +1712,14 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
       if (stopped) text='停止中';
       else if (waitingForUser) text='请展开处理';
     } else if (blocked) {
-      text=review?'待核查 · 请展开':'已暂停 · 请展开';
+      text=!reviewButton.hidden?'上次待核查':review?'待核查 · 请展开':'已暂停 · 请展开';
       tone='bad';
     } else if (stopped) {
       text='已停止';
     } else if (plan) {
       text='已预检 '+plan.items.size+' 单';
+    } else if (compactText.startsWith('已跳过')) {
+      tone='info';
     } else if (compactText) {
       tone='ok';
     } else if ($('setupHint').textContent) {
@@ -1874,6 +1736,7 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
     else if (blocked) label=review?'待核查':'暂停';
     else if (stopped) label='已停止';
     else if (plan) label='已预检';
+    else if (tone==='info') label='已跳过';
     else if (tone==='bad') label='需重载';
     else if (tone==='ok') label=text==='暂无订单'?'无订单':'完成';
     edge.dataset.tone=running?(waitingForUser?'bad':'busy'):tone;
@@ -2048,6 +1911,10 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
   };
   $('compactStop').onclick=()=>{
     if (quickBar() && running && !stopped) stop();
+  };
+  $('compactReview').onclick=()=>{
+    if (quickBar() && !running && !$('compactReview').disabled && priorReview && displayedMarker===priorReview)
+      start(false,priorReview);
   };
   $('clear').onclick=()=>{ if (!running && displayedMarker) start(false,displayedMarker); };
   $('logs').onclick=()=>{
@@ -2258,6 +2125,9 @@ function findHeaderMark(image, scaleX = 1, scaleY = 1) {
   })();
 
   try {
+    const previousRecord=marker();
+    if (previousRecord?.action==='确认订单' && previousRecord.count>0 && !previousRecord.partial)
+      priorReview=JSON.stringify(previousRecord);
     controls();
     if (resumeAvailable(marker())) {
       status('上次停在提交之后，请先核实 ERP 采购记录。');
