@@ -63,7 +63,7 @@ async function compact(mode) {
     assert.ok(!available(stop));
     if (mode==='prior') {
       assert.ok(!available(start),'有中断时不能直接执行');
-      assert.match(status(),/展开/,'收起后应能看到上次中断');
+      assert.match(status(),/待核查/,'收起后应能看到上次中断');
       start.click();
       await settle();
       collapsed();

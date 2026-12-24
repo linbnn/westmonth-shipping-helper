@@ -69,22 +69,16 @@ test('画布 13 单申请后变成 1 新单、5 申请中、8 待提交，仅完
   }));
 
 for (const silent of [false, true]) {
-  test('确认采购后仅剩新单，' + (silent ? '无回执仍需拦截' : '收到成功回执后完成'), () =>
+  test('确认采购后仅剩新单，' + (silent ? '无回执也直接完成' : '收到成功回执后完成'), () =>
     exercise({
       stage:C, action:'确认订单', canvas:false,
       options:{unapplied:0, ready:3, fail:silent ? 'silent' : ''},
       verify({t, queries}) {
-        if (!silent) assert.ok(queries <= 2, '反复刷新待提交采购。' + t.log());
-        if (silent) {
-          assert.equal(t.$('status').className, 'bad', t.log());
-          assert.match(t.$('status').textContent, /成功提示|回执|成功反馈/);
-          assert.equal(t.$('run').disabled, true);
-          assert.equal(t.$('clear').hidden, false);
-          assert.ok(t.w.localStorage.length > 0, '无回执须保留中断标记');
-        } else {
-          assert.equal(t.$('status').className, 'ok', t.log());
-          assert.equal(t.w.localStorage.length, 0);
-        }
+        assert.ok(queries<=2,'反复刷新待提交采购。'+t.log());
+        assert.equal(t.$('status').className,'ok',t.log());
+        assert.ok(t.$('clear').hidden);
+        assert.equal(t.w.localStorage.getItem('wm-ship-helper-2026-pending'),null);
+        assert.doesNotMatch(t.log(),/切换筛选 · (已采购|发货中|已发货|待发货)/);
       },
     }));
 }

@@ -109,7 +109,7 @@ async function run({awayAt='批量采购',shortcut='',repeat=false,interrupt=''}
 
 test('预检时 Ctrl+Tab 切走，隐藏下滚动画布核对并完成 6 单',()=>run({awayAt:A,shortcut:'Tab'}));
 test('点击批量采购后 Ctrl+T 新开网页，留在后台完成',()=>run({shortcut:'t'}));
-test('提交订单后切走，计时器降到每秒一次仍继续确认并核对回执',()=>run({awayAt:'提交订单'}));
+test('提交订单后切走，计时器降到每秒一次仍继续确认并等待移出',()=>run({awayAt:'提交订单'}));
 test('确认订单后切走，在后台核对结果并清除中断',()=>run({awayAt:'确认订单'}));
 test('反复切换标签不会多次提交或确认',()=>run({repeat:true}));
 for (const [interrupt,label] of Object.entries({

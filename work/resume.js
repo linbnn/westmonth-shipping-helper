@@ -149,13 +149,13 @@
     const sent=JSON.stringify(pending);
     tap(current.b);
     note('已点击“确认订单”一次。没有重放提交订单。');
-    $('progress').textContent='正在核查 ERP 回执和原单去向。';
+    $('progress').textContent='正在等待 ERP 加载并检查本页原单是否移出待提交采购。';
     await after(C,batch,{defer(){}});
     check();
     resumeUnchanged(sent);
     keepUnverified(prior);
     submittedPage=null;
-    status('已核实本页 '+current.count+' 单的采购结果，原单已移出待提交采购。','ok');
+    status('本页 '+current.count+' 单已点确认并移出待提交采购。','ok');
     $('progress').textContent=prior?'前批还有 '+prior+' 单待核实，已保留中断记录。':'仅续接了本页，没有处理其他订单。';
     note('已完成本页续接，共 '+current.count+' 单。','ok');
   }

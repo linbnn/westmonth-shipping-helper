@@ -157,13 +157,9 @@ async function scenario(mode) {
     assert.ok(s.calls.every(c=>['搜索',stage].includes(c.action)),log());
     assert.equal($('run').disabled,true);
     assert.ok(!visible($('resumeApprove')));
-    if(mode==='silent'){
-      assert.equal($('status').className,'bad',log());
-      assert.equal(marker()?.action,'确认订单');
-    }else{
-      assert.equal($('status').className,'ok',log());
-      assert.equal(marker(),null);
-    }
+    assert.equal($('status').className,'ok',log());
+    assert.equal(marker(),null);
+    assert.match($('status').textContent,/移出待提交采购/);
   }finally{ t.close(); }
 }
 
@@ -179,5 +175,5 @@ for(const [mode,name] of Object.entries({
   payment:'核对后出现付款按钮，禁止确认',
   covered:'核对后确认按钮被遮挡，禁止确认',
   locked:'另一标签持有锁，禁止确认',
-  silent:'仅点击一次，未收到成功回执继续保留中断保护'
+  silent:'续接仅确认一次，原单移出后即使没有成功回执也结束'
 })) test(name,()=>scenario(mode));

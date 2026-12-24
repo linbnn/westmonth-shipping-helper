@@ -14,6 +14,8 @@ header.compact button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #compactState[data-tone=bad]{color:#ffcf99}
 #compactStart,#compactStop{padding:4px 10px;font-weight:700;font-size:13px}
 #compactStart{background:#91ecd3;color:#083b38}
+#compactReview{background:#fff1d6;color:#733a05;font-weight:600;padding:4px 8px}
+header.compact:has(#compactReview:not([hidden])) #elapsed{display:none}
 #compactStop{background:#ffe2db;color:#942a25}
 #elapsed{font-variant-numeric:tabular-nums}
 #elapsed:empty{display:none}
@@ -65,6 +67,7 @@ section{width:min(330px,calc(var(--wm-view-w,100vw) - 16px))}
   <button id="compactStop" hidden disabled title="立即停止后续操作">停止</button>
   <span id="compactState" role="status" aria-live="polite" hidden></span>
   <small id="elapsed"></small>
+  <button id="compactReview" hidden disabled title="已在 ERP 核实上次订单，仅重新预检，不提交">已核查，仅预检</button>
   <button id="compactStart" hidden disabled aria-describedby="risk">一键发货</button>
   <button id="fold" aria-expanded="false" aria-controls="body" title="展开并回到原位置">展开</button>
   <button id="dismiss" title="关闭助手" aria-label="关闭助手">✕</button>

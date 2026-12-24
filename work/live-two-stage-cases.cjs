@@ -110,12 +110,11 @@ async function check({text=placeholder, count=2, failure='', result='', silent=f
       assert.ok(finishTime-started>=9800,t.log());
       if (!blockedBeforeConfirmation) assert.ok(confirmationTime>=finishTime,t.log());
     }
-    if (blockedBeforeConfirmation || silent) {
+    if (blockedBeforeConfirmation) {
       assert.equal($('status').className,'bad',t.log());
       assert.equal($('run').disabled,true);
       assert.equal($('clear').hidden,false);
-      assert.equal(JSON.parse(w.localStorage.getItem(pendingKey))?.action,blockedBeforeConfirmation?'提交订单':'确认订单');
-      if (silent) assert.match($('status').textContent,/回执|成功提示/);
+      assert.equal(JSON.parse(w.localStorage.getItem(pendingKey))?.action,'提交订单');
       if (count!==2) assert.match($('status').textContent,/数量|选中|订单数/);
       if (failure) assert.match($('status').textContent,/失败|报错/);
     } else {
@@ -137,5 +136,5 @@ test('已处理 0 单、成功 0 单、失败占位未填，转圈期间不操�
 test('加载中变为失败 1 条，立即阻止最终确认',()=>check({text:'处理中',failure:'失败 1 条'}));
 test('加载中明确提交失败，阻止最终确认',()=>check({text:'加载中',failure:'提交失败'}));
 test('转圈结束后确认页数量变成 1，阻止最终确认',()=>check({text:'处理中',count:1}));
-test('提交、确认后均有进度层，收到成功回执才完成',()=>check({text:'处理中',result:placeholder}));
-test('确认后转圈消失但无回执，保留中断标记',()=>check({text:'处理中',result:placeholder,silent:true}));
+test('提交、确认后均有进度层，等待加载结束并移出后完成',()=>check({text:'处理中',result:placeholder}));
+test('确认后转圈消失且原单移出，无回执也直接完成',()=>check({text:'处理中',result:placeholder,silent:true}));

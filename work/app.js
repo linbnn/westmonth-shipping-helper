@@ -3,7 +3,7 @@ function installAssistant(demo,onDismiss) {
   'use strict';
   const url = () => location.origin === 'https://erp.westmonth.com' &&
     /^\/erp\/home\/order\/?$/.test(location.pathname);
-  const ROOT = 'wm-ship-helper-2026', KEY = ROOT + '-pending', VERSION='1.6.9';
+  const ROOT = 'wm-ship-helper-2026', KEY = ROOT + '-pending', VERSION='1.6.11';
   if (!demo && (!url() || self !== top)) {
     alert('请先在 Edge 打开西之月 ERP 的订单管理页，再从扩展中点击发货助手。');
     return;
@@ -265,7 +265,7 @@ function installAssistant(demo,onDismiss) {
     return {total,page,next,limit,count,more:!!limit && page*limit<total};
   }
   let running=false, submitting=false, stopped=false, plan=null, snapshot='', phase='', task='', since=0, timer;
-  let pending=null, warnings=new Set(), observedError='', lookupUntil=0;
+  let pending=null, warnings=new Set(), observedError='';
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const seconds=()=>Math.floor((Date.now()-since)/1000);
   const note=(s,type='')=>{
@@ -300,13 +300,52 @@ function installAssistant(demo,onDismiss) {
     if (n) saveMarker('确认订单',n,{held:true});
     else saveMarker(null);
   }
+  // 已点确认且移出时，若未收到明确成功提示，只保留本批单号的本地防重摘要。
+  const guardKey=ROOT+'-missing-receipts';
+  function receiptGuards() {
+    if (demo) return new Map();
+    try {
+      const raw=localStorage.getItem(guardKey);
+      if (!raw) return new Map();
+      const rows=JSON.parse(raw);
+      if (!Array.isArray(rows) || rows.some(r=>!Array.isArray(r) || r.length!==2 ||
+          typeof r[0]!=='string' || !/^[a-f0-9]{64}$/.test(r[0]) || !Number.isSafeInteger(r[1]))) throw Error();
+      const live=rows.filter(r=>r[1]>Date.now());
+      if (live.length!==rows.length) localStorage.setItem(guardKey,JSON.stringify(live));
+      return new Map(live);
+    } catch { fail('无法读取防重记录，未继续操作。请核对 ERP。'); }
+  }
+  async function receiptHash(id) {
+    if (!idOK(id) || !globalThis.crypto?.subtle) fail('无法核对本地防重记录，已停止。');
+    const bytes=Uint8Array.from('wm-receipt:'+id,c=>c.charCodeAt(0));
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function rememberMissing(ids) {
+    const hashes=await Promise.all(ids.map(receiptHash));
+    check();
+    ownRecord();
+    const holds=receiptGuards(),until=Date.now()+30*86400000;
+    for (const hash of hashes) holds.set(hash,until);
+    try {
+      const data=JSON.stringify([...holds]);
+      localStorage.setItem(guardKey,data);
+      if (localStorage.getItem(guardKey)!==data) throw Error();
+    } catch { fail('本地防重记录未保存，已保留中断保护。'); }
+  }
+  async function protectedOrders(items) {
+    const holds=receiptGuards();
+    if (!holds.size || !items.size) return [];
+    const ids=[...items.keys()], hashes=await Promise.all(ids.map(receiptHash));
+    check();
+    return ids.filter((id,i)=>holds.has(hashes[i]));
+  }
   function ownRecord() {
     if (JSON.stringify(marker())!==JSON.stringify(pending))
       fail('操作记录已变化，不覆盖其他窗口的中断。');
   }
   function check() {
     if (stopped || !host.isConnected) fail('已停止。已发出的请求不会撤销。');
-    if (lookupUntil && Date.now()>=lookupUntil) fail('本轮只读核对已到时，已停止查询。请查 ERP 订单日志，勿重复提交。');
     if (!demo && (!url() || self!==top)) fail('已离开订单页，请返回并核实当前进度。');
     if (pending) {
       if (submitting) ownRecord();
@@ -410,7 +449,7 @@ function installAssistant(demo,onDismiss) {
     c.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:dy,deltaMode:0,
       clientX:r.left+Math.min(300,r.width/2),clientY:r.top+Math.min(155,r.height/2),view:window}));
   }
-  async function pageIDs(s,p,lookup=null,visit=null) {
+  async function pageIDs(s,p,visit=null) {
     if (!p.count) return [];
     const c=canvas();
     if (!c) {
@@ -422,7 +461,6 @@ function installAssistant(demo,onDismiss) {
       let first=screenIDs(c)[0],settled=0;
       for (let i=0;i<Math.min(90,p.count+4);i++) {
         check();
-        if (lookup) lookup.guard();
         if (!c.isConnected || busy()) fail('读取订单时列表刷新，请重新预检。');
         wheel(c,-Math.max(1200,p.count*300)); await delay(150);
         const x=screenIDs(c)[0];
@@ -437,10 +475,8 @@ function installAssistant(demo,onDismiss) {
     for (let i=0;i<p.count+4;i++) {
       check();
       if (!c.isConnected || busy()) fail('读取订单时列表刷新，请重新预检。');
-      if (lookup) lookup.guard();
-      const shown=visit?await visit(c):screenIDs(c,!!lookup);
+      const shown=visit?await visit(c):screenIDs(c);
       shown.forEach(v=>seen.add(v));
-      if (lookup && seen.size<=p.count && lookup.found(seen)) return [...seen];
       if (!submitting) status('正在核对“'+s+'”第 '+p.page+' 页，已读 '+seen.size+' / '+p.count+' 个系统单号');
       if (seen.size>=p.count) break;
       if (prev===shown.join(',')) stale++; else stale=0;
@@ -449,7 +485,7 @@ function installAssistant(demo,onDismiss) {
       wheel(c,Math.max(65,Math.min(290,Math.floor((rect(c).height-55)*.57))));
       await delay(120);
     }
-    if (prev && !lookup) await rewind();
+    if (prev) await rewind();
     if (seen.size!==p.count) {
       const q=pagination();
       if (q && q.page===p.page && q.limit===p.limit && q.total!==p.total)
@@ -574,7 +610,7 @@ function installAssistant(demo,onDismiss) {
         }
         return visibleIds;
       }
-      if (c) await pageIDs(s,batch,null,visit);
+      if (c) await pageIDs(s,batch,visit);
       else await visit();
       if (seen.size!==batch.pageIds.length || batch.pageIds.some(id=>!seen.has(id)) || picked.size!==wanted.size)
         fail('同页单号未能全部核对，未提交。');

@@ -2,7 +2,7 @@
     .match(/库存不足|余额不足|采购失败|提交失败|失败|出错|错误|异常|超时|无权限|不足|请重试|失效|未成功|未完成|无法|不能|有误|已取消|请先选择|请选择有效|重新登录|需要登录|请登录|网络不稳定/)?.[0];
   const isBad=x=>!!errorWord(x);
   let receipt=false;
-  // “操作成功”也可能来自搜索、下载等请求。只有明确的采购结果才能省去最后的核对。
+  // “操作成功”也可能来自搜索、下载等请求。仅用明确的成功提示区分哪些原单需要本地防重。
   const purchaseReceipt=/^(?:发起采购成功|采购成功|(?:采购)?订单(?:已)?提交成功|下单成功|成功(?:采购|下单))[！!。]?$/;
   const positive=(s,x)=>!isBad(x) && (s===C?purchaseReceipt:s===B?/下载成功|提交成功|任务已提交|下载中心|面单已|成功下载|生成成功|完成下载|已完成/:/成功|已提交/).test(x);
   const alerts = () => visible('.el-message,.el-notification,[role=alert],.ant-message-notice');
@@ -229,13 +229,24 @@
       note('当前页已核齐 '+quick.items.size+' 单，无需逐个切换分类。','ok');
     } else note('逐个核对三个分类中的订单。');
     const items=quick?quick.items:await collect();
+    const skipped=await protectedOrders(items);
+    if (skipped.length) {
+      for (const id of skipped) items.delete(id);
+      for (const [i,s] of stages.entries()) showCount(i,[...items.values()].filter(value=>value===s).length);
+      note('已跳过 '+skipped.length+' 单曾点过确认但缺回执的原单，避免再次采购。请在 ERP 核对这些订单。');
+    }
     if (!items.size) {
+      if (skipped.length) {
+        compactText='已跳过 '+skipped.length+' 单';
+        status('已跳过 '+skipped.length+' 单缺回执的原单，未重复提交。请核对 ERP 订单日志。');
+        return;
+      }
       compactText='暂无订单';
       status('三个状态都没有订单，无需操作。','ok'); return;
     }
     plan={items,at:Date.now(),snapshot};
     status('已核对 '+items.size+' 单。请确认当前店铺、日期和数量。','ok');
-    $('progress').textContent='预检完成，未勾选或提交订单';
+    $('progress').textContent='预检完成，未勾选或提交订单'+(skipped.length?'。已跳过 '+skipped.length+' 单缺回执的原单。':'');
     note('核对通过 · '+items.size+' 个不同的系统单号 · 用时 '+((Date.now()-since)/1000).toFixed(1)+' 秒','ok');
     $('run').textContent=demo?'模拟执行 '+items.size+' 单':'启动并自动确认 '+items.size+' 单';
     note('范围已锁定。新出现的单号不会加入本次执行。','ok');
@@ -465,106 +476,7 @@
     note('已点击“'+action+'”一次');
     return match.d;
   }
-  // 提交之后，只读查询整个分类。新单可能填满首页，原单也可能被挤到下一页。
-  // 整个核对过程不勾选任何行，只有页数、总数和单号能互相印证才采用结果。
-  function remainingInStage(s,batch,scope) {
-    return stableList(s,()=>scanRemaining(s,batch,scope));
-  }
-  async function scanRemaining(s,batch,scope) {
-    const sent=new Set(batch.ids), seen=new Set();
-    let p=await openStage(s), left=0;
-    while (p.total) {
-      status('正在核对“'+s+'”第 '+p.page+' 页，检查本次 '+sent.size+' 单的去向');
-      const ids=await pageIDs(s,p);
-      validate(s,{...p,ids});
-      for (const id of ids) {
-        if (seen.has(id)) fail('核对提交结果时发现跨页重复单号，请在 ERP 核查。不会重复提交。');
-        seen.add(id);
-        if (sent.has(id)) left++;
-        else if (scope.wasConfirmed?.(id)) fail('已点过确认的原单又出现在“'+s+'”，未重复提交。请核查 ERP。');
-      }
-      if (!p.more) break;
-      p=await nextPage(s,p);
-    }
-    if (seen.size!==p.total) fail('核对提交结果时读取的单号数和总数不符，请在 ERP 核查。');
-    scope.defer(s,seen);
-    return left;
-  }
   /* PURCHASED */
-  async function after(s,batch,scope) {
-    let waitingResult=false;
-    await until('等待'+labels[s]+'返回结果',()=>{
-      const ds=dialogs();
-      if (s===C) {
-        const states=ds.map(purchaseLayer);
-        const blocked=states.find(v=>v.block);
-        if (blocked) fail(blocked.block);
-        if (states.some(v=>v.wait) && !waitingResult) {
-          waitingResult=true;
-          status('已点击确认订单，等待 ERP 处理完成和采购回执。');
-          note('确认后出现进度窗口，等待回执，不会重复点击。');
-          describeDialogs();
-        }
-      } else if (ds.some(d=>isBad(txt(d)))) fail('ERP 的结果弹窗显示异常，请核查。');
-      if (ds.length || busy()) return;
-      return true;
-    },550,orderWait(batch.ids.length),true);
-    // 查询可以重读。提交或确认绝不自动重试。
-    const checkFailures=()=>{
-      scope.checkFailures?.();
-      const now=failureCount(s);
-      if (batch.failed!==null && now!==null && now>batch.failed)
-        fail('ERP 的失败订单数增加，请先核查失败列表。');
-    };
-    checkFailures();
-    if (s===B && receipt) return;
-    let deadline=Date.now()+orderWait(batch.ids.length);
-    let backoff=1500, previous=-1, attempt=0, fewest=batch.ids.length;
-    while (true) {
-      if (Date.now()>=deadline) fail('提交结果未能核实，请在 ERP 核查。不会重复提交。');
-      const left=await remainingInStage(s,batch,scope);
-      checkFailures();
-      if (!left) {
-        if (s===C) {
-          safe(s);
-          checkFailures();
-          if (batch.failed!==null && failureCount(C)===null) fail('不能核对采购失败数量，已停止。');
-          // 先做完预检清单；前一批没收到回执时，后到的通用提示不能替前一批作证。
-          if (!receipt || pending.prior) {
-            if (scope.waiting && !scope.allAttempted()) {
-              note('原单已移出，缺少独立回执，保留单号到最后一次核对。');
-              return new Set();
-            }
-            if (!pending.prior) {
-              const untilReceipt=Math.min(deadline,Date.now()+1200);
-              while (!receipt && Date.now()<untilReceipt) { await delay(180); check(); }
-              safe(s);
-              checkFailures();
-              if (receipt) return;
-            }
-            const lookup=scope.waiting?{...batch,ids:scope.waiting()}:batch;
-            task='本轮确认结束，核对采购结果';
-            note('本轮原单均已点确认并移出待提交采购。停止发货操作，只核对一次结果。');
-            // 分类切换、加载、滚动、翻页和返回待采购共用同一个期限。绝不延长到下一轮。
-            lookupUntil=Date.now()+45000;
-            try { return await verifyPurchased(lookup,scope,checkFailures); }
-            catch(e) { fail('采购回执无法单独核实。'+e.message); }
-            finally { lookupUntil=0; }
-          }
-        }
-        return;
-      }
-      if (left<fewest) {fewest=left;deadline=Date.now()+orderWait(left);}
-      if (left!==previous) {backoff=1500;previous=left;}
-      const wait=Math.min(backoff,deadline-Date.now());
-      if (wait<=0) fail('仍有 '+left+' 单未移出“'+s+'”，请在 ERP 核查。不会重复提交。');
-      const msg='“'+s+'”中仍有本次 '+left+' / '+batch.ids.length+' 单，'+Math.ceil(wait/1000)+' 秒后只查状态';
-      status(msg);
-      note('第 '+(++attempt)+' 次核对 · '+msg);
-      await delay(wait);
-      backoff=Math.min(30000,backoff*2);
-    }
-  }
   async function perform(s,batch,scope) {
     const ids=batch.ids;
     task=labels[s]+' '+ids.length+' 单';
@@ -586,11 +498,11 @@
       submittedPage=null;
       scope.confirmed(ids);
     }
-    const matched=await after(s,batch,scope);
+    await after(s,batch,scope);
     check();
     ownRecord();
-    if (s===C) scope.verified(matched||ids);
-    keepUnverified(scope.waiting().length);
+    if (s===C) scope.moved(ids);
+    saveMarker(null);
     note(s===B?'面单弹窗已关闭，继续核对采购状态。':ids.length+' 单已移出“'+s+'”。','ok');
     task='';
   }
@@ -606,6 +518,7 @@
     }
     const deferred=new Set();
     const items=fresh?expected:await stableList('待采购',()=>collect(expected,deferred));
+    if (!fresh && (await protectedOrders(items)).length) fail('预检后出现缺回执的原单，未重复采购。请重新预检。');
     if (deferred.size) note('启动复核时发现 '+deferred.size+' 个新单号，已排除，仍按预检的 '+items.size+' 单执行。');
     if (marker()) fail('其他窗口已有待核查操作，已停止。');
     $('progress').textContent='已复核 '+items.size+' 单，正在自动处理';
@@ -613,7 +526,7 @@
     const baseline=failureCount(C);
     let step='处理中';
     const progress=()=>{
-      runSummary='本批 '+items.size+' 单 · 已核实 '+done.size+' · 已点确认待核实 '+(attempted.size-done.size)+' · 未点确认 '+(items.size-attempted.size);
+      runSummary='本批 '+items.size+' 单 · 已移出待提交采购 '+done.size+' 单 · 已点确认 '+attempted.size+' 单 · 未点确认 '+(items.size-attempted.size);
       $('progress').textContent=runSummary;
       compactText=(attempted.size>done.size?'已点确认':step)+' '+attempted.size+'/'+items.size;
       renderCompact();
@@ -621,8 +534,7 @@
     const scope={
       wasConfirmed:id=>attempted.has(id),
       confirmed(ids) { for (const id of ids) attempted.add(id); progress(); },
-      verified(ids) { for (const id of ids) done.add(id); progress(); },
-      waiting:()=>[...attempted].filter(id=>!done.has(id)),
+      moved(ids) { for (const id of ids) done.add(id); progress(); },
       allAttempted:()=>attempted.size===items.size,
       checkFailures() {
         const now=failureCount(C);
@@ -669,9 +581,7 @@
         if (!batch) return;
         await perform(s,batch,scope);
         if (s!==C) batch.ids.forEach(x=>used[index].add(x));
-        if (s===C && scope.waiting().length) {
-          note(runSummary+'。'+(scope.allAttempted()?'':'继续处理其余原单，待核单不会再提交。'));
-        }
+        if (s===C && !scope.allAttempted()) note(runSummary+'。继续处理其余原单。');
         lastProgress=Date.now(); interval=1200;
         progress();
         if (s===B || !batch.more || scope.allAttempted()) return;
@@ -690,12 +600,11 @@
       await delay(interval);
       interval=Math.min(15000,interval*1.7);
     }
-    if (done.size!==items.size)
-      fail('本轮发货操作已结束，仍有 '+(items.size-done.size)+' 单待核查。已停止查询，请看 ERP 订单日志，勿重复提交。');
+    if (done.size!==items.size) fail('仍有原单未移出待提交采购，已停止。');
     compactText='已完成 '+done.size+' 单';
     status(done.size+' 单已执行到确认订单，并移出待提交采购。','ok');
-    if (deferred.size) $('progress').textContent='已核对本批 '+done.size+' 单。另有 '+deferred.size+' 个预检外单号，未处理。';
-    note(runSummary+'。已完成本批，请在 ERP 核对已采购和失败列表。','ok');
+    if (deferred.size) $('progress').textContent='本批 '+done.size+' 单均已移出待提交采购。另有 '+deferred.size+' 个预检外单号，未处理。';
+    note(runSummary+'。本轮结束，不再查询其他分类。','ok');
   }
   let displayedMarker=null, waitingForUser=false;
   /* RESUME */
@@ -748,8 +657,8 @@
       }
     } finally { waitingForUser=false; renderCompact(); }
   }
-  // 收起栏与完整面板共用任务、预检清单和中断保护。它不提供解除中断的快捷入口。
-  let compactText='';
+  // 旧版确认中断没有保存单号。仅允许用户核对后重查，不能从小条重放上次确认。
+  let compactText='',priorReview=null;
   const quickBar=()=>$('body').hidden;
   function renderCompact() {
     const folded=quickBar(), state=$('compactState'), launch=$('compactStart'), halt=$('compactStop');
@@ -760,6 +669,9 @@
     $('name').hidden=folded;
     state.hidden=!folded;
     launch.hidden=launch.disabled=!folded || running || blocked;
+    const reviewButton=$('compactReview');
+    reviewButton.hidden=reviewButton.disabled=!folded || running || !priorReview ||
+      displayedMarker!==priorReview || !!resumeReview;
     halt.hidden=!folded || !running;
     halt.disabled=halt.hidden || stopped;
     if (!folded) return;
@@ -771,12 +683,14 @@
       if (stopped) text='停止中';
       else if (waitingForUser) text='请展开处理';
     } else if (blocked) {
-      text=review?'待核查 · 请展开':'已暂停 · 请展开';
+      text=!reviewButton.hidden?'上次待核查':review?'待核查 · 请展开':'已暂停 · 请展开';
       tone='bad';
     } else if (stopped) {
       text='已停止';
     } else if (plan) {
       text='已预检 '+plan.items.size+' 单';
+    } else if (compactText.startsWith('已跳过')) {
+      tone='info';
     } else if (compactText) {
       tone='ok';
     } else if ($('setupHint').textContent) {
@@ -793,6 +707,7 @@
     else if (blocked) label=review?'待核查':'暂停';
     else if (stopped) label='已停止';
     else if (plan) label='已预检';
+    else if (tone==='info') label='已跳过';
     else if (tone==='bad') label='需重载';
     else if (tone==='ok') label=text==='暂无订单'?'无订单':'完成';
     edge.dataset.tone=running?(waitingForUser?'bad':'busy'):tone;
@@ -968,6 +883,10 @@
   $('compactStop').onclick=()=>{
     if (quickBar() && running && !stopped) stop();
   };
+  $('compactReview').onclick=()=>{
+    if (quickBar() && !running && !$('compactReview').disabled && priorReview && displayedMarker===priorReview)
+      start(false,priorReview);
+  };
   $('clear').onclick=()=>{ if (!running && displayedMarker) start(false,displayedMarker); };
   $('logs').onclick=()=>{
     const a=document.createElement('a');
@@ -1006,6 +925,9 @@
   host.addEventListener('wm-release-panel',releasePanel);
   /* DRAG */
   try {
+    const previousRecord=marker();
+    if (previousRecord?.action==='确认订单' && previousRecord.count>0 && !previousRecord.partial)
+      priorReview=JSON.stringify(previousRecord);
     controls();
     if (resumeAvailable(marker())) {
       status('上次停在提交之后，请先核实 ERP 采购记录。');

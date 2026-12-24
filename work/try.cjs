@@ -6,6 +6,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function mk(options={},cv=false,domain=target,js=app+';installAssistant(false);') {
  const dom = new JSDOM('<!doctype html><html><body></body></html>',{url:domain,pretendToBeVisual:true,runScripts:'outside-only'});
  const w=dom.window;
+ if (!w.crypto.subtle) Object.defineProperty(w.crypto,'subtle',{value:require('node:crypto').webcrypto.subtle});
  const s=require(cv?'./canvas-fixture.cjs':'./fixture.cjs')(w,options);
  const now=Date.now();w.Date.now=()=>now+(Date.now()-now)*10;
  const native=w.setTimeout.bind(w);

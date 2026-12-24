@@ -35,7 +35,7 @@ it('混合批次，含存量与两个失败状态',()=>withApp({unapplied:2,appl
 it('无订单，不执行',()=>withApp({unapplied:0},async t=>{await preview(t);assert(t.$('run').disabled);assert.match(t.log(),/无需操作/)}));
 it('跨页逐批处理',()=>withApp({unapplied:3,applying:2,ready:2,pageSize:2},async t=>{await complete(t,7);assert.equal(cnt(t,'确认订单').length,4)}));
 it('移出列表却没有成功回执',()=>withApp({unapplied:0,ready:2,fail:'silent'},async t=>{
- await preview(t);await t.go('run');fail(t);interrupted(t);assert.equal(cnt(t,'确认订单').length,1)
+ await preview(t);await t.go('run');assert.equal(t.$('status').className,'ok',t.log());assert.ok(t.$('clear').hidden);assert.equal(cnt(t,'确认订单').length,1)
 }));
 it('十条失败不能被识别成零条失败',()=>withApp({unapplied:0,applying:10},async t=>{
  await preview(t);
